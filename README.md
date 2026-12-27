@@ -106,9 +106,13 @@ Torrents you stream are saved on your disk while you watch. Under Settings > Pla
 
 ## Install
 
-There are no ready-made downloads yet, so [build it yourself](#build). On Windows that gives you an installer and a portable version. Only the Windows version of OCRemio has been tested.
+| Platform | Download |
+| --- | --- |
+| **Windows** (x64) | [Installer](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.2/OCRemio-1.0.2-win-x64-Setup.exe) · [Portable](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.2/OCRemio-1.0.2-win-x64-Portable.exe) |
 
-The app isn't code-signed, so Windows and macOS may warn you the first time. On Windows, click More info > Run anyway.
+The portable version runs without installing, but it keeps its settings and sign-in in the same folder as the installed one. For macOS, Linux or Windows on ARM, [build it yourself](#build). OCRemio has only been tested on Windows x64.
+
+The app isn't code-signed, so Windows and macOS may warn you the first time. On Windows, click More info > Run anyway. Only do this for files from the [release page](https://github.com/littlefuckassdog/OCRemio/releases).
 
 On first launch the app downloads the streaming server, and FFmpeg if you don't have it, so you need to be online. If you used stremio-premium or Stremio Enhanced before, your sign-in and settings are copied over.
 
@@ -176,4 +180,4 @@ Player screenshots show [Sintel](https://durian.blender.org), © Blender Foundat
 
 ## License
 
-[MIT](LICENSE.md), with the copyright notices of the original authors.
+[MIT](LICENSE.md), with the copyright notices of the original authors. The downloads also contain parts under other licenses, such as mpv under the GPL, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
