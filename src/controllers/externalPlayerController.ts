@@ -15,6 +15,8 @@ const logger = getLogger("ExternalPlayerController");
 function mpvSocketPath(): string {
     return process.platform === 'win32' ? '\\\\.\\pipe\\mpvsocket' : join(app.getPath('userData'), 'mpvsocket');
 }
+// only this computer. VLC would listen on the whole network, and Windows would ask about it
+const VLC_HTTP_HOST = '127.0.0.1';
 const VLC_HTTP_PORT = 9090;
 const VLC_HTTP_PASSWORD = 'stremio';
 
@@ -337,7 +339,7 @@ async function getMpvStatus(): Promise<PlayerStatus | null> {
 async function getVlcStatus(): Promise<PlayerStatus | null> {
     try {
         const auth = Buffer.from(`:${VLC_HTTP_PASSWORD}`).toString('base64');
-        const res = await fetch(`http://localhost:${VLC_HTTP_PORT}/requests/status.json`, {
+        const res = await fetch(`http://${VLC_HTTP_HOST}:${VLC_HTTP_PORT}/requests/status.json`, {
             headers: { Authorization: `Basic ${auth}` }
         });
         if (!res.ok) return null;
@@ -456,6 +458,7 @@ export const externalPlayerController = {
                         streamUrl,
                         '--extraintf=http',
                         `--http-password=${VLC_HTTP_PASSWORD}`,
+                        `--http-host=${VLC_HTTP_HOST}`,
                         `--http-port=${VLC_HTTP_PORT}`,
                     ];
                     if (resumeSec > 0) {
