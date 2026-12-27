@@ -176,6 +176,7 @@ function createWindow() {
     const bounds = windowState.getBounds();
 
     mainWindow = new BrowserWindow({
+        title: "OCRemio",
         webPreferences: {
             preload: join(__dirname, "//preload/index.js"),
             // Security Note: These settings are required for the plugin/theme system
@@ -208,6 +209,9 @@ function createWindow() {
         ...(transparencyEnabled ? { visualEffectState: "active" as const } : {}),
         backgroundColor: transparencyEnabled ? "#00000000" : "#0c0b11",
     });
+
+    // the window keeps our name, the page's own title stays readable as document.title
+    mainWindow.on("page-title-updated", (event) => event.preventDefault());
     mainWindow.once("ready-to-show", () => { setupWindowToClose?.close(); setupWindowToClose = null; });
 
 
