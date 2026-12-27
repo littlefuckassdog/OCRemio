@@ -1,0 +1,24 @@
+name: Publish the checked build
+on:
+  push:
+    branches:
+      - publish
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          gh run download 52189901039 -n OCRemio-windows -D files
+          find files -type f
+          cd files/release-builds
+          sha256sum *.exe | tee sums
+          grep -qi 1F113FC701996BF3D73F89A07F1415611BF3BB5BB68690D16EC111BBC0C63F25 sums
+          grep -qi C2DECF06427D31AD9B5376AD6B2D99A8D5C73FA8A58AD7B900A600F208032733 sums
+          gh release create ocremio-1.0.2 *-Setup.exe *-Portable.exe -R littlefuckassdog/OCRemio --target 91281708658ddc904d3794be99daee6ceddc3093 --title "OCRemio 1.0.2" --notes-file ../../release-notes.md --latest
