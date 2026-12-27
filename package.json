@@ -22,7 +22,7 @@
     "lint:flatpak": "bash ./scripts/lint-flatpak.sh",
     "flathub:prepare": "node ./scripts/prepare-flathub-pr.js"
   },
-  "repository": "https://github.com/tr33k/stremio-premium.git",
+  "repository": "https://github.com/littlefuckassdog/OCRemio.git",
   "author": "tr33k",
   "contributors": [
     "REVENGE977 (original developer, https://github.com/REVENGE977)"

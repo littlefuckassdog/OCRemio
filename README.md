@@ -4,24 +4,66 @@
 
 # OCRemio
 
-Normal Stremio with intro skip and credit skip. A personal build of Stremio Premium by tr33k, see [UPDATING.md](UPDATING.md).<br>
-Windows, macOS and Linux.
+Normal Stremio with intro and credit skip, a Trakt watch history and a library that cleans up after itself.
 
-[![Release](https://img.shields.io/github/v/release/tr33k/stremio-premium?style=flat-square&color=7B5BF5&cacheSeconds=3600)](https://github.com/tr33k/stremio-premium/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/tr33k/stremio-premium/total?style=flat-square&color=7B5BF5&cacheSeconds=3600)](https://github.com/tr33k/stremio-premium/releases)
 [![License](https://img.shields.io/badge/license-MIT-7B5BF5?style=flat-square)](LICENSE.md)
 
-[Install](#install) · [How skipping works](#how-skipping-works) · [Report a bug](https://github.com/tr33k/stremio-premium/issues/new?template=bug_report.md) · [Request a feature](https://github.com/tr33k/stremio-premium/issues/new?template=feature_request.md)
+[What's new](#whats-new-in-ocremio) · [Set up Trakt](#set-up-trakt) · [Install](#install) · [How skipping works](#how-skipping-works)
 
 </div>
 
-![Paused player with the title logo, quality, audio and subtitle info, download speed and end time](./images/screenshots/pause-screen.jpg)
+![Watch history with totals, plays per day and everything watched, day by day](./images/screenshots/watch-history.jpg)
 
-This is a fork of [Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced). You sign in with your normal Stremio account, and your library and add-ons work as usual. You don't need to install Stremio Service, the app runs the streaming server itself.
+OCRemio is a fork of [stremio-premium](https://github.com/tr33k/stremio-premium) by tr33k, which is built on [Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced) by REVENGE977. You sign in with your normal Stremio account, and your library and add-ons work as usual. You don't need to install Stremio Service, the app runs the streaming server itself.
 
 Not affiliated with or endorsed by Stremio or Smart Code OOD. "Stremio" is a trademark of its owner. The app doesn't host or provide any content, and it doesn't unlock Stremio's paid features.
 
-## Features
+OCRemio uses Trakt but is not endorsed or certified by Trakt.
+
+## What's new in OCRemio
+
+### Watch history
+
+A History tab in the sidebar shows everything you've watched according to [Trakt](https://trakt.tv), day by day.
+
+- Switch between movies, shows or both.
+- See your total, the past 30 days and a chart of plays per day.
+- It only reads your history and never changes it.
+
+It needs a Trakt account, see [Set up Trakt](#set-up-trakt).
+
+### Auto remove from library when a movie is finished
+
+If you use your library as a watchlist, finished movies no longer pile up in it. A movie is removed once you've played it to the end or stopped in its last 5%.
+
+<img src="./images/screenshots/removed-from-library.png" width="438" alt="Message saying Removed from Library, You finished Dune: Part Two">
+
+- Series are never removed.
+- It works with the built-in player and with external players.
+- It's on by default. The switch is Settings > OCRemio > Player > Remove Finished Movies.
+
+### Import to Trakt
+
+A button on the Library page copies the movies in your library to your Trakt watchlist. Movies that are already there are skipped, and your Stremio library isn't changed. If your Trakt plan limits the size of the watchlist, the movies you added most recently go in first and the app lists the ones left out.
+
+## Set up Trakt
+
+The history and the import use a Trakt app of your own. It's free, you don't need Trakt VIP, and you only do this once.
+
+1. Open [My Apps](https://developer.trakt.tv/apps) on Trakt's developer site and sign in. Trakt asks you to connect a verified GitHub account.
+2. Create a new app. The name can be anything. Leave it as a Development app, and don't request a client secret.
+3. As the redirect URI, enter exactly `urn:ietf:wg:oauth:2.0:oob`
+4. Copy the app's **Client ID**.
+5. In OCRemio, go to Settings > OCRemio > Player > Trakt Account, paste the Client ID and click **Connect**.
+6. Click **Open Trakt** and enter the code that OCRemio shows.
+
+Your sign-in is encrypted with your system's own key storage and kept away from plugins and themes. To sign out, click **Disconnect** in the same place.
+
+Trakt deletes apps that go unused for 30 days. If that happens, create a new one and paste its Client ID.
+
+## Also included
+
+These come from stremio-premium.
 
 ### Skip intro, recap and credits
 
@@ -64,26 +106,15 @@ Torrents you stream are saved on your disk while you watch. Under Settings > Pla
 
 ## Install
 
-Download version 1.0.2 for your platform, or browse every file on the [release page](https://github.com/tr33k/stremio-premium/releases/latest).
+There are no ready-made downloads yet, so [build it yourself](#build). On Windows that gives you an installer and a portable version. Only the Windows version of OCRemio has been tested.
 
-| Platform | Download |
-| --- | --- |
-| **Windows** (x64) | [Installer](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-win-x64-Setup.exe) · [Portable](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-win-x64-Portable.exe) |
-| **Windows** (ARM64) | [Installer](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-win-arm64-Setup.exe) · [Portable](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-win-arm64-Portable.exe) |
-| **macOS** (Apple Silicon) | [Installer](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-mac-arm64-Installer.pkg) · [Disk image](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-mac-arm64.dmg) |
-| **macOS** (Intel) | [Installer](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-mac-x64-Installer.pkg) · [Disk image](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-mac-x64.dmg) |
-| **Linux** (x64) | [.deb](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-linux-amd64.deb) · [AppImage](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-linux-x86_64.AppImage) · [.tar.gz](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-linux-x64.tar.gz) |
-| **Linux** (ARM64) | [.deb](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-linux-arm64.deb) · [AppImage](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-linux-arm64.AppImage) · [.tar.gz](https://github.com/tr33k/stremio-premium/releases/download/v1.0.2/Stremio-Premium-1.0.2-linux-arm64.tar.gz) |
+The app isn't code-signed, so Windows and macOS may warn you the first time. On Windows, click More info > Run anyway.
 
-On Windows and macOS, take the installer. The portable version runs without installing. On Linux, use the .deb on Ubuntu and Debian and the AppImage on anything else. You need at least Ubuntu 24.04, Debian 13 or Fedora 39.
-
-The app isn't code-signed, so Windows and macOS may warn you the first time. On Windows, click More info > Run anyway. On macOS, allow it under System Settings > Privacy & Security. Only do this for files from the release page above.
-
-On first launch the app downloads the streaming server, and FFmpeg if you don't have it, so you need to be online.
+On first launch the app downloads the streaming server, and FFmpeg if you don't have it, so you need to be online. If you used stremio-premium or Stremio Enhanced before, your sign-in and settings are copied over.
 
 ### Updating
 
-This build never updates itself. Follow [UPDATING.md](UPDATING.md) to bring in a new version and build the installer, then install it over the old one. You stay signed in and keep your settings.
+OCRemio never updates itself. Install a newer build over the old one, and you stay signed in and keep your settings. [UPDATING.md](UPDATING.md) explains how to bring in new versions of the original.
 
 ### Uninstalling
 
@@ -120,31 +151,29 @@ You can add missing times or correct wrong ones on [IntroDB](https://introdb.app
 
 ## Build
 
-Requires Node.js 20+.
+Requires Node.js 22+.
 
 ```bash
-git clone https://github.com/tr33k/stremio-premium.git
-cd stremio-premium
+git clone https://github.com/littlefuckassdog/OCRemio.git
+cd OCRemio
 npm install
 npm run dev
 ```
 
-Package installers with `npm run build:win`, `build:mac:arm64`, `build:mac:x64` or `build:linux:x64`. Tagging a release (`v*`) builds and publishes every platform through GitHub Actions.
-
-## Contributing
-
-Issues and pull requests are welcome, see the [contributing guide](.github/CONTRIBUTING.md). Please report security problems as described in the [security policy](.github/SECURITY.md).
+Run the tests with `npm test`. Package the app with `npm run build:win:x64`, and find it in `release-builds`. There are also `build:win:arm64`, `build:mac:arm64`, `build:mac:x64`, `build:linux:x64` and `build:linux:arm64`.
 
 ## Credits
 
-Built on [Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced), created by [@REVENGE977](https://github.com/REVENGE977). Changes in this fork by [@tr33k](https://github.com/tr33k).
+Built on [Stremio Enhanced](https://github.com/REVENGE977/stremio-enhanced), created by [@REVENGE977](https://github.com/REVENGE977). [stremio-premium](https://github.com/tr33k/stremio-premium), which this is forked from, is by [@tr33k](https://github.com/tr33k).
 
 Powered by [Stremio Web](https://github.com/Stremio/stremio-web), [mpv](https://mpv.io) and [Electron](https://www.electronjs.org).
 
 Skip times by [IntroDB](https://introdb.app), [TheIntroDB](https://theintrodb.org), [AniSkip](https://github.com/aniskip) and [SkipDB](https://skipdb.tv), whose data is available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 
-Screenshots show [Sintel](https://durian.blender.org), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Watch history by [Trakt](https://trakt.tv).
+
+Player screenshots show [Sintel](https://durian.blender.org), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## License
 
-[MIT](LICENSE.md)
+[MIT](LICENSE.md), with the copyright notices of the original authors.

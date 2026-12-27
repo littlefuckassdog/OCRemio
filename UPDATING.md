@@ -1,15 +1,14 @@
 # Bringing in a new version of the original
 
-OCRemio is a personal build of [stremio-premium](https://github.com/tr33k/stremio-premium).
-It never updates itself. Your changes are commits on the local `personal` branch, and pushing is
-turned off. Run these in a terminal in this folder:
+OCRemio is based on [stremio-premium](https://github.com/tr33k/stremio-premium) and never updates
+itself. Run these in a terminal in this folder:
 
 ```
-git switch personal
+git remote add upstream https://github.com/tr33k/stremio-premium.git   # only the first time
 git status                 # should say there's nothing to commit
 git tag before-update      # a way back
-git fetch origin
-git merge origin/main
+git fetch upstream
+git merge upstream/main
 ```
 
 If git reports conflicts, open the files it names, keep both sides where they belong, then

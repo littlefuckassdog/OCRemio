@@ -267,8 +267,8 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' changelog.md > release-notes.md
-          [ -s release-notes.md ] || echo "Stremio Premium $GITHUB_REF_NAME" > release-notes.md
-          N="Stremio-Premium-$VERSION"
+          [ -s release-notes.md ] || echo "OCRemio $GITHUB_REF_NAME" > release-notes.md
+          N="OCRemio-$VERSION"
           D="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$N"
           cat >> release-notes.md <<EOF
 

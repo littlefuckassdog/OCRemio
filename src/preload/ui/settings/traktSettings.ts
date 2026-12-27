@@ -133,6 +133,7 @@ export function createTraktRow(): HTMLElement {
         <div class="enhanced-option-heading">
             <div class="enhanced-option-label">Trakt Account</div>
             <div class="enhanced-option-description" data-trakt="description"></div>
+            <div class="enhanced-option-description">OCRemio uses Trakt but is not endorsed or certified by Trakt.</div>
             <div class="enhanced-option-description" data-trakt="message" role="status" style="color: #ffd166;"></div>
         </div>
         <div class="enhanced-option-content">
@@ -149,7 +150,7 @@ export function createTraktRow(): HTMLElement {
             </div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem;">
                 <div class="enhanced-option-description" style="flex: 1; min-width: 16rem; margin: 0;">
-                    Make a free app at Trakt and paste its Client ID here. No client secret is needed. As the redirect URI enter exactly
+                    Make a free app under My Apps on Trakt's developer site and paste its Client ID here. Trakt asks you to connect a GitHub account first. No client secret is needed. As the redirect URI enter exactly
                     <code style="user-select: all; -webkit-user-select: all; word-break: break-all;">${REDIRECT_URI}</code>
                 </div>
                 ${button("new-app", "Create Trakt app")}

@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/tr33k/stremio-premium/releases/latest) receives security fixes.
+Only the [latest release](https://github.com/littlefuckassdog/OCRemio/releases/latest) receives security fixes.
 
 ## Reporting a vulnerability
 
 Please **don't** open a public issue for security problems.
 
-Report it privately through [GitHub's private vulnerability reporting](https://github.com/tr33k/stremio-premium/security/advisories/new) instead. Include:
+Report it privately through [GitHub's private vulnerability reporting](https://github.com/littlefuckassdog/OCRemio/security/advisories/new) instead. Include:
 
 - what the problem is and what an attacker could do with it,
 - steps to reproduce,

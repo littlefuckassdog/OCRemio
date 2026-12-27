@@ -1,6 +1,6 @@
-# Contributing to Stremio Premium
+# Contributing to OCRemio
 
-Thank you for your interest in contributing to **Stremio Premium**! We welcome contributions from everyone. Please take a moment to review these guidelines to help us maintain a healthy and productive community.
+Thank you for your interest in contributing to **OCRemio**! We welcome contributions from everyone. Please take a moment to review these guidelines to help us maintain a healthy and productive community.
 
 ## How Can I Contribute?
 
@@ -9,14 +9,14 @@ Thank you for your interest in contributing to **Stremio Premium**! We welcome c
 - Search for existing issues before opening a new one.
 - If you find a relevant issue, add your comments or additional information.
 - When reporting a bug, please include:
-  - Environment (OS, Stremio Premium version)
+  - Environment (OS, OCRemio version)
   - Steps to reproduce the issue
   - Expected vs. actual behavior
   - Screenshots or logs, if possible
 
 ### 2. Suggesting Enhancements
 
-- Check the [issues](https://github.com/tr33k/stremio-premium/issues) to avoid duplicates.
+- Check the [issues](https://github.com/littlefuckassdog/OCRemio/issues) to avoid duplicates.
 - Clearly describe your suggestion.
 - Explain why it would be useful.
 
@@ -65,6 +65,6 @@ All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md
 
 ## Questions?
 
-If you have any questions, open a thread in [Discussions](https://github.com/tr33k/stremio-premium/discussions).
+If you have any questions, open a thread in [Issues](https://github.com/littlefuckassdog/OCRemio/issues).
 
 Thank you for contributing!

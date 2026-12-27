@@ -254,7 +254,7 @@ test("openPage only opens https trakt.tv", async () => {
     for (const page of ["verify", "other", "https://evil.com", undefined]) await invoke("TRAKT_OPEN_PAGE", page);
     assert.deepEqual(fake.opened, []);
     await invoke("TRAKT_OPEN_PAGE", "new-app");
-    assert.deepEqual(fake.opened, ["https://app.trakt.tv/settings/apps/api/new"]);
+    assert.deepEqual(fake.opened, ["https://developer.trakt.tv/apps"]);
 
     // a verification_url that isn't Trakt's
     const real = global.fetch;

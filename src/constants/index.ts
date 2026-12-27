@@ -183,7 +183,7 @@ export const URLS = {
     STREAMING_SERVER: 'http://127.0.0.1:11470',
     TRAKT_API: 'https://api.trakt.tv',
     TRAKT_AUTH: 'https://auth.trakt.tv',
-    TRAKT_NEW_APP: 'https://app.trakt.tv/settings/apps/api/new',
+    TRAKT_NEW_APP: 'https://developer.trakt.tv/apps',
 } as const;
 
 // server.js (Stremio streaming server) Download URL

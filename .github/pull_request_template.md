@@ -10,4 +10,4 @@
 
 - [ ] `npx tsc --noEmit -p .` passes
 - [ ] Tested in the app (`npm run dev`)
-- [ ] New features can be turned off in Settings → Stremio Premium
+- [ ] New features can be turned off in Settings → OCRemio
