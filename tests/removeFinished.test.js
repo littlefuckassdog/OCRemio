@@ -39,7 +39,8 @@ const stremio = {
         store.set("library", JSON.stringify({ uid: "me", items: Object.fromEntries(ids.map(id => [id, { ...this.library[id], _mtime: "2020-01-01T00:00:00Z", removed: false }])) }));
     },
     open(id, { html5 = false } = {}) {
-        this.unload();
+        // from one player straight into another the first one is never saved
+        this.player = null;
         const item = this.library[id];
         this.player = { libraryItem: { ...item, state: { ...item.state } }, moved: false, selected: { id } };
         location.hash = `#/player/stream/base/meta/${item.type}/${id}/${id}`;
@@ -139,10 +140,14 @@ kept("jumped back by a plugin that Stremio doesn't notice", async () => {
 kept("switched off", async () => { feature.setRemoveFinishedEnabled(false); stremio.add("tt1"); stremio.open("tt1"); await watch(0.98); stremio.leave(); });
 kept("switched off right after closing", async () => { stremio.add("tt1"); stremio.open("tt1"); await watch(0.98); stremio.leave(); await sleep(300); feature.setRemoveFinishedEnabled(false); });
 kept("not in the library, only watched", async () => { stremio.add("tt1", "movie", {}, { removed: true, temp: true }); stremio.open("tt1"); await watch(0.98); stremio.leave(); });
+kept("left at 50% straight into another movie", async () => { stremio.add("tt1"); stremio.add("tt3"); stremio.open("tt1"); await watch(0.5); stremio.open("tt3"); await watch(0.1); await sleep(3500 * SPEED); stremio.leave(); });
 kept("opened again before it was saved", async () => { stremio.add("tt1"); stremio.open("tt1"); await watch(0.98); stremio.leave(); await sleep(300); stremio.open("tt1"); await sleep(3000); stremio.leave(); });
 
 test("one finished movie straight into another: only the first goes", () => scenario(async () => {
-    stremio.add("tt1"); stremio.add("tt3"); stremio.open("tt1"); await watch(0.98); stremio.open("tt3"); await watch(0.1, 0.2); stremio.leave();
+    stremio.add("tt1"); stremio.add("tt3"); stremio.open("tt1"); await watch(0.5); stremio.leave(); await sleep(1500);
+    stremio.open("tt1"); await watch(0.98); stremio.open("tt3"); await watch(0.1, 0.2);
+    await sleep(3500 * SPEED); // waiting for a save that never comes uses the real clock
+    await watch(0.3); stremio.leave();
 }).then(() => { assert.deepEqual(stremio.removals, ["tt1"]); assert.deepEqual(stremio.continueWatching(), ["tt3"]); }));
 
 // external players

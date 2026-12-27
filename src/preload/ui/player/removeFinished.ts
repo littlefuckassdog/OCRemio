@@ -2,7 +2,8 @@
 //
 // Stremio only saves the final state after the player closed: it puts the position back to 0
 // when you got past 90%. We wait for that, removing earlier can leave the movie in Continue
-// Watching.
+// Watching. Only when another title opens right on top of the player, Stremio never saves the one
+// before. Then there's nothing to wait for, and nothing that could bring it back.
 import { STORAGE_KEYS } from "../../../constants";
 import { escapeHtml } from "../../../utils/escapeHtml";
 import { readFlag, writeFlag } from "../../../utils/flags";
@@ -16,6 +17,7 @@ import { getVideo, isPlayerRoute, routeIds } from "./playerPage";
 
 const logger = getLogger("RemoveFinished");
 const SAVE_TIMEOUT_MS = 20_000;
+const REPLACED_TIMEOUT_MS = 3000;
 const REMOVE_TIMEOUT_MS = 5000;
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
@@ -43,14 +45,14 @@ function isSaved(movie: WatchedMovie): boolean {
     return item?.state?.timeOffset === 0 && Date.parse(item._mtime ?? "") >= movie.startedAt;
 }
 
-export async function removeWhenSaved(movie: WatchedMovie): Promise<void> {
+export async function removeWhenSaved(movie: WatchedMovie, replaced = false): Promise<void> {
     if (removing.has(movie.id)) return;
     removing.add(movie.id);
     try {
         const playingAgain = () => tracker.playing === movie.id || (isPlayerRoute() && routeIds()?.id === movie.id);
-        const saved = await until(() => playingAgain() || isSaved(movie), SAVE_TIMEOUT_MS);
+        const saved = await until(() => playingAgain() || isSaved(movie), replaced ? REPLACED_TIMEOUT_MS : SAVE_TIMEOUT_MS);
         // the switch may have been turned off meanwhile
-        if (!saved || playingAgain() || !isRemoveFinishedEnabled()) return;
+        if ((!saved && !replaced) || playingAgain() || !isRemoveFinishedEnabled()) return;
 
         const item = readLibrary().get(movie.id);
         if (item?.type !== "movie" || !isInLibrary(item)) return;
@@ -71,8 +73,8 @@ export async function removeWhenSaved(movie: WatchedMovie): Promise<void> {
     }
 }
 
-function finish(movie: WatchedMovie | null): void {
-    if (movie) void removeWhenSaved(movie);
+function finish(movie: WatchedMovie | null, replaced = false): void {
+    if (movie) void removeWhenSaved(movie, replaced);
 }
 
 interface CorePlayer {
@@ -98,7 +100,7 @@ async function tick(): Promise<void> {
         // moved on while we waited, or Stremio still has the one before
         if (location.hash !== hash || !loop.running || typeof player?.id !== "string" || player.id !== routeIds()?.id) return;
         const video = getVideo();
-        finish(tracker.sample({ ...player, video: video ? { time: video.currentTime, duration: video.duration } : null }, Date.now()));
+        finish(tracker.sample({ ...player, video: video ? { time: video.currentTime, duration: video.duration } : null }, Date.now()), true);
     } finally {
         sampling = false;
     }
