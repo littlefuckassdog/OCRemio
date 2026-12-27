@@ -102,7 +102,7 @@ export const trayController = {
             }
 
             tray = new Tray(icon);
-            tray.setToolTip('Stremio Reimagined');
+            tray.setToolTip('OCRemio');
 
             const showWindow = () => {
                 const win = getMainWindow();
@@ -117,7 +117,7 @@ export const trayController = {
 
             const contextMenu = Menu.buildFromTemplate([
                 {
-                    label: 'Show Stremio Reimagined',
+                    label: 'Show OCRemio',
                     click: showWindow,
                 },
                 { type: 'separator' },

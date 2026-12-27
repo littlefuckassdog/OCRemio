@@ -5,7 +5,7 @@ import { connectStreamingServer } from "./serverConnection";
 
 type ServerStatus = "idle" | "preparing" | "ready" | "failed";
 
-const TOAST_ID = "stremio-reimagined-server-setup";
+const TOAST_ID = "ocremio-server-setup";
 
 function showStatus(status: ServerStatus, firstSetup: boolean): void {
     document.getElementById(TOAST_ID)?.remove();

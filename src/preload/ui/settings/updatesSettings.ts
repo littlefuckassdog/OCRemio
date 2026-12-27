@@ -11,6 +11,6 @@ export function buildUpdatesCategoryContent(category: HTMLElement): void {
             <div class="enhanced-option-description">This is your own build, so it never checks for updates or replaces itself. To bring in a newer version of the original app, follow UPDATING.md in the project folder.</div>
         </div>
     `;
-    row.querySelector(".enhanced-option-label")!.textContent = `Stremio Reimagined v${Updater.getCurrentVersion()}`;
+    row.querySelector(".enhanced-option-label")!.textContent = `OCRemio v${Updater.getCurrentVersion()}`;
     category.appendChild(row);
 }

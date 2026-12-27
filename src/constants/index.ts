@@ -1,5 +1,5 @@
 /**
- * Centralized constants for Stremio Reimagined
+ * Centralized constants for OCRemio
  * Using constants instead of magic strings improves maintainability
  */
 

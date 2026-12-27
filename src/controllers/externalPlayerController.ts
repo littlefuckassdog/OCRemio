@@ -102,7 +102,7 @@ export function openExternalUrlOrPlaylist(rawUrl: string): void {
                 logger.warn('Rejected invalid M3U data URI playlist.');
                 return;
             }
-            const playlistPath = join(app.getPath('temp'), 'stremio-reimagined-playlist.m3u');
+            const playlistPath = join(app.getPath('temp'), 'ocremio-playlist.m3u');
             writeFileSync(playlistPath, playlist, 'utf8');
             shell.openPath(playlistPath).then((errMsg) => {
                 if (errMsg) logger.warn(`Failed to open external playlist: ${errMsg}`);

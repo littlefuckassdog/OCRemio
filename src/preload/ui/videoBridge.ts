@@ -65,7 +65,7 @@ export function ensureBridgeVideo(): void {
 
 /**
  * Provides a virtual <video> element synced with libmpv so Discord RPC, VolumePersistency,
- * and Stremio Reimagined plugins expecting document.querySelector('video') work seamlessly.
+ * and OCRemio plugins expecting document.querySelector('video') work seamlessly.
  */
 export function setupVideoBridge(): HTMLVideoElement {
     bridgeHost = document.getElementById('stremio-enhanced-bridge-host') as HTMLDivElement | null;

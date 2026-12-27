@@ -10,7 +10,7 @@ class Properties {
             ? join(homedir(), "Library", "Application Support")
             : process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
 
-    public static enhancedPath = join(Properties.baseDataPath, "stremio-reimagined");
+    public static enhancedPath = join(Properties.baseDataPath, "ocremio");
 
     public static themesPath = join(Properties.enhancedPath, "themes");
     public static pluginsPath = join(Properties.enhancedPath, "plugins");

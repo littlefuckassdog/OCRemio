@@ -235,9 +235,9 @@ export const traktController = {
     initIPC: (userDataPath: string) => {
         file = join(userDataPath, "trakt.json");
         client = new TraktClient({
-            apiUrl: baseUrl("STREMIO_REIMAGINED_TRAKT_API", URLS.TRAKT_API),
-            authUrl: baseUrl("STREMIO_REIMAGINED_TRAKT_AUTH", URLS.TRAKT_AUTH),
-            userAgent: `Stremio-Reimagined/${Updater.getCurrentVersion()}`,
+            apiUrl: baseUrl("OCREMIO_TRAKT_API", URLS.TRAKT_API),
+            authUrl: baseUrl("OCREMIO_TRAKT_AUTH", URLS.TRAKT_AUTH),
+            userAgent: `OCRemio/${Updater.getCurrentVersion()}`,
             load,
             save,
             onChange: changed,

@@ -300,7 +300,7 @@ async function prepareServerAndExit() {
 
 app.on("ready", async () => {
     if (prepareServerOnly) return prepareServerAndExit();
-    logger.info("Stremio Reimagined version: v" + Updater.getCurrentVersion());
+    logger.info("OCRemio version: v" + Updater.getCurrentVersion());
     logger.info("Running on NodeJS version: " + process.version);
     logger.info("Running on Electron version: v" + process.versions.electron);
     logger.info("Running on Chromium version: v" + process.versions.chrome);
@@ -427,7 +427,7 @@ async function useBuiltInServer(showSetupWindow: boolean) {
     const result = await Helpers.showAlert(
         "warning",
         "Streaming server unavailable",
-        "Stremio Reimagined couldn't download its streaming server. Check your internet connection and restart the app, or install Stremio Service instead.",
+        "OCRemio couldn't download its streaming server. Check your internet connection and restart the app, or install Stremio Service instead.",
         ["Install Stremio Service", "Close"]
     );
     if (result === 0) {

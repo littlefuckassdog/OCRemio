@@ -1,4 +1,4 @@
-Stremio Reimagined is an unofficial client and is not affiliated with Stremio or Smart Code OOD.
+OCRemio is an unofficial client and is not affiliated with Stremio or Smart Code OOD.
 
 Copyright 2026 tr33k
 Copyright 2026 REVENGE977

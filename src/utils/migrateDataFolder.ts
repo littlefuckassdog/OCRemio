@@ -1,19 +1,20 @@
-// This build keeps its data in its own folder, <appData>/stremio-reimagined, so neither the
-// original app nor its uninstaller can touch it. On the first start the data of the original
-// (or of Stremio Enhanced, which it came from) is copied over so people keep their
-// login/settings/themes. Has to be imported first in main.ts, before anything opens the folder.
+// This build keeps its data in its own folder, <appData>/ocremio, so neither the original app
+// nor its uninstaller can touch it. On the first start the data of this app under its earlier name,
+// of the original, or of Stremio Enhanced (which that came from) is copied over so people keep
+// their login/settings/themes. The first one that exists wins, and it stays as it is.
+// Has to be imported first in main.ts, before anything opens the folder.
 import { app } from "electron";
 import { cpSync, existsSync } from "fs";
 import { basename, join } from "path";
 
-export const DATA_FOLDER = "stremio-reimagined";
-const OLD_DATA_FOLDERS = ["stremio-premium", "stremio-enhanced"];
+export const DATA_FOLDER = "ocremio";
+const OLD_DATA_FOLDERS = ["stremio-reimagined", "stremio-premium", "stremio-enhanced"];
 // Chromium rebuilds these anyway, and the lock belongs to an app that may be running
 const SKIP = new Set(["Cache", "Code Cache", "GPUCache", "DawnGraphiteCache", "DawnWebGPUCache", "Crashpad", "logs", "lockfile"]);
 
 // tests run on their own data
-if (!app.isPackaged && process.env.STREMIO_REIMAGINED_APPDATA) {
-    app.setPath("appData", process.env.STREMIO_REIMAGINED_APPDATA);
+if (!app.isPackaged && process.env.OCREMIO_APPDATA) {
+    app.setPath("appData", process.env.OCREMIO_APPDATA);
 }
 
 try {

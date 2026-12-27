@@ -1,7 +1,7 @@
 {
-  "name": "stremio-reimagined",
+  "name": "ocremio",
   "version": "1.0.2",
-  "description": "Stremio Reimagined: Stremio with intro skip and credit skip, automatic library clean-up and Trakt history.",
+  "description": "OCRemio: Stremio with intro skip and credit skip, automatic library clean-up and Trakt history.",
   "main": "./dist/main.js",
   "scripts": {
     "dist": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node ./copyComponents.js",
@@ -22,7 +22,7 @@
     "lint:flatpak": "bash ./scripts/lint-flatpak.sh",
     "flathub:prepare": "node ./scripts/prepare-flathub-pr.js"
   },
-  "repository": "https://github.local.stremio-reimagined.git",
+  "repository": "https://github.com/tr33k/stremio-premium.git",
   "author": "tr33k",
   "contributors": [
     "REVENGE977 (original developer, https://github.com/REVENGE977)"
@@ -58,8 +58,8 @@
     "index.html"
   ],
   "build": {
-    "appId": "local.stremio-reimagined",
-    "productName": "Stremio Reimagined",
+    "appId": "local.ocremio",
+    "productName": "OCRemio",
     "asar": true,
     "toolsets": {
       "appimage": "1.0.3"
@@ -140,11 +140,11 @@
       "category": "AudioVideo",
       "desktop": {
         "entry": {
-          "Name": "Stremio Reimagined",
+          "Name": "OCRemio",
           "Comment": "Desktop Stremio client with plugins, themes and embedded libmpv",
           "Categories": "AudioVideo;Video;Player;",
           "MimeType": "x-scheme-handler/stremio;",
-          "StartupWMClass": "stremio-reimagined"
+          "StartupWMClass": "ocremio"
         }
       },
       "extraResources": [
@@ -157,13 +157,13 @@
           "to": "icon.png"
         }
       ],
-      "artifactName": "Stremio-Reimagined-${version}-linux-${arch}.${ext}",
+      "artifactName": "OCRemio-${version}-linux-${arch}.${ext}",
       "maintainer": "tr33k <tr33k@users.noreply.github.com>",
       "synopsis": "Unofficial desktop Stremio client",
       "description": "Desktop Stremio client with built-in mpv playback, skip intro, media info and profiles. Unofficial; not affiliated with Stremio."
     },
     "nsis": {
-      "artifactName": "Stremio-Reimagined-${version}-win-${arch}-Setup.${ext}",
+      "artifactName": "OCRemio-${version}-win-${arch}-Setup.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowElevation": true,
@@ -177,21 +177,21 @@
       "installerHeader": "build/installerHeader.bmp",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Stremio Reimagined",
-      "uninstallDisplayName": "Stremio Reimagined",
+      "shortcutName": "OCRemio",
+      "uninstallDisplayName": "OCRemio",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "include": "build/installer.nsh",
-      "menuCategory": "Stremio Reimagined"
+      "menuCategory": "OCRemio"
     },
     "portable": {
-      "artifactName": "Stremio-Reimagined-${version}-win-${arch}-Portable.${ext}"
+      "artifactName": "OCRemio-${version}-win-${arch}-Portable.${ext}"
     },
     "dmg": {
-      "artifactName": "Stremio-Reimagined-${version}-mac-${arch}.${ext}"
+      "artifactName": "OCRemio-${version}-mac-${arch}.${ext}"
     },
     "pkg": {
-      "artifactName": "Stremio-Reimagined-${version}-mac-${arch}-Installer.${ext}",
+      "artifactName": "OCRemio-${version}-mac-${arch}-Installer.${ext}",
       "installLocation": "/Applications",
       "welcome": "build/pkg/welcome.html",
       "conclusion": "build/pkg/conclusion.html",
@@ -202,7 +202,7 @@
       "isVersionChecked": false
     },
     "deb": {
-      "artifactName": "Stremio-Reimagined-${version}-linux-${arch}.${ext}",
+      "artifactName": "OCRemio-${version}-linux-${arch}.${ext}",
       "priority": "optional",
       "depends": [
         "libgtk-3-0",

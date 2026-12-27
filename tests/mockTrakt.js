@@ -284,8 +284,8 @@ if (require.main === module) {
         mock.state.addToWatchlist("show", "tt0903747", 1396);
         mock.state.onRequest = r => console.log(`${new Date(r.time).toISOString()} ${r.method} ${r.path}`);
         console.log(`Mock Trakt on ${mock.url}, ${mock.state.history.length} plays. Any 16+ character Client ID works, sign-ins are approved after 8 seconds.`);
-        console.log(`STREMIO_REIMAGINED_TRAKT_API=${mock.url}`);
-        console.log(`STREMIO_REIMAGINED_TRAKT_AUTH=${mock.url}`);
+        console.log(`OCREMIO_TRAKT_API=${mock.url}`);
+        console.log(`OCREMIO_TRAKT_AUTH=${mock.url}`);
     }, err => {
         console.error(err.message);
         process.exitCode = 1;

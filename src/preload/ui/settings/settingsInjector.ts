@@ -69,8 +69,8 @@ export function checkSettings() {
     const pluginsList = readdirSync(properties.pluginsPath).filter(f => f.endsWith(FILE_EXTENSIONS.PLUGIN));
 
     logger.info("Adding 'Enhanced' sections...");
-    settingsBuilder.addSection("enhanced", "Stremio Reimagined");
-    settingsBuilder.addNavGroup("Stremio Reimagined", [
+    settingsBuilder.addSection("enhanced", "OCRemio");
+    settingsBuilder.addNavGroup("OCRemio", [
         { id: "themes", label: "Themes", icon: getThemeIcon(), summary: "Customize the look and feel" },
         { id: "plugins", label: "Plugins", icon: getPluginIcon(), summary: "Manage installed plugins" },
         { id: "marketplace", label: "Marketplace", icon: getMarketplaceIcon(), summary: "Browse community themes and plugins" },

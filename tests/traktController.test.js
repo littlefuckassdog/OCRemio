@@ -9,7 +9,7 @@ const path = require("node:path");
 const { startMock, CLIENT_ID } = require("./mockTrakt");
 
 const DIST = path.join(__dirname, "..", "dist") + path.sep;
-const ENV = ["STREMIO_REIMAGINED_TRAKT_API", "STREMIO_REIMAGINED_TRAKT_AUTH"];
+const ENV = ["OCREMIO_TRAKT_API", "OCREMIO_TRAKT_AUTH"];
 
 let fake;
 const realLoad = Module._load;

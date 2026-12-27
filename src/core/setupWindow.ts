@@ -36,7 +36,7 @@ const PAGE = (icon: string) => `<!DOCTYPE html>
 </style></head>
 <body>
   ${icon ? `<img src="${icon}" alt="">` : ""}
-  <h1>Setting up Stremio Reimagined</h1>
+  <h1>Setting up OCRemio</h1>
   <p id="label">Preparing streaming server</p>
   <div class="bar indeterminate" id="bar"><div class="fill" id="fill"></div></div>
   <small>One-time setup &middot; this takes about a minute</small>
@@ -66,7 +66,7 @@ export function openSetupWindow(): SetupWindow {
         show: false,
         center: true,
         backgroundColor: "#141019",
-        title: "Setting up Stremio Reimagined",
+        title: "Setting up OCRemio",
         webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     win.setMenu(null);

@@ -2,7 +2,7 @@
 
 <img src="./images/icon.png" width="96" alt="">
 
-# Stremio Reimagined
+# OCRemio
 
 Normal Stremio with intro skip and credit skip. A personal build of Stremio Premium by tr33k, see [UPDATING.md](UPDATING.md).<br>
 Windows, macOS and Linux.
@@ -83,14 +83,14 @@ On first launch the app downloads the streaming server, and FFmpeg if you don't 
 
 ### Updating
 
-Update from the app's settings, or install the new version over the old one. You stay signed in and keep your settings. If you use the portable version, the .deb or the .tar.gz, download the new file from the release page instead.
+This build never updates itself. Follow [UPDATING.md](UPDATING.md) to bring in a new version and build the installer, then install it over the old one. You stay signed in and keep your settings.
 
 ### Uninstalling
 
 On Windows, uninstalling also removes your sign-in and everything else the app stored. On macOS and Linux, delete the data folder yourself:
 
-- macOS: `~/Library/Application Support/stremio-premium`
-- Linux: `~/.config/stremio-premium`
+- macOS: `~/Library/Application Support/ocremio`
+- Linux: `~/.config/ocremio`
 
 ## How skipping works
 

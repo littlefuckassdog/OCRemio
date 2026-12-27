@@ -122,7 +122,7 @@ class StreamingServer {
             file.on("error", reject);
 
             const request = (downloadUrl: string) => {
-                const req = https.get(downloadUrl, { headers: { "User-Agent": "Stremio-Reimagined" } }, (res) => {
+                const req = https.get(downloadUrl, { headers: { "User-Agent": "OCRemio" } }, (res) => {
                     // github release links redirect
                     if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
                         const redirectUrl = new URL(res.headers.location, downloadUrl).toString();
