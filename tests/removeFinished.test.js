@@ -65,7 +65,16 @@ const stremio = {
     leave() { this.unload(); video = null; location.hash = "#/"; },
     continueWatching() { return Object.values(this.library).filter(i => (!i.removed || i.temp) && i.state.timeOffset > 0).map(i => i._id); },
     core: {
-        getState: async () => stremio.player ? structuredClone(stremio.player) : { libraryItem: null },
+        // like the real one: the libraryItem has nothing but the id and the position
+        getState: async () => {
+            const item = stremio.player?.libraryItem;
+            if (!item) return { libraryItem: null, metaItem: null };
+            return {
+                selected: structuredClone(stremio.player.selected),
+                libraryItem: { _id: item._id, state: { timeOffset: item.state.timeOffset, video_id: item._id } },
+                metaItem: { type: "Ready", content: { id: item._id, type: item.type, name: item.name } },
+            };
+        },
         dispatch(action) {
             const { action: name, args } = action.args ?? {};
             if (action.action === "Ctx" && name === "RemoveFromLibrary") {
@@ -140,7 +149,7 @@ test("one finished movie straight into another: only the first goes", () => scen
 const { IPC_CHANNELS } = require("../dist/constants/index.js");
 const PlaybackState = require("../dist/utils/PlaybackState.js").default;
 const external = require("../dist/preload/ui/externalPlayerInterceptor.js");
-PlaybackState.getPlayerState = async () => ({ metaDetails: { runtime: "60 min" }, stream: { content: { url: "http://x/video" } } });
+PlaybackState.getPlayerState = async () => ({ metaDetails: { runtime: "60 min", type: stremio.player.libraryItem.type, name: stremio.player.libraryItem.name }, stream: { content: { url: "http://x/video" } } });
 async function outside(state, position, duration, type = "movie") {
     await scenario(async () => {
         await sleep(3500 * SPEED); // the launch cooldown uses the real clock

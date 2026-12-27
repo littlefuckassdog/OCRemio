@@ -80,7 +80,6 @@ interface CorePlayer {
     type: string;
     name: string;
     time: number;
-    duration: number;
 }
 
 async function tick(): Promise<void> {
@@ -92,9 +91,10 @@ async function tick(): Promise<void> {
     sampling = true;
     try {
         const hash = location.hash;
-        const player = await evalWithin<CorePlayer>(`core.getState("player").then(p => p && p.libraryItem ? {
-            id: p.libraryItem._id, type: p.libraryItem.type, name: p.libraryItem.name,
-            time: p.libraryItem.state.timeOffset, duration: p.libraryItem.state.duration } : null)`);
+        // the libraryItem in here only has the id and the position
+        const player = await evalWithin<CorePlayer>(`core.getState("player").then(p => p && p.libraryItem && p.metaItem && p.metaItem.content ? {
+            id: p.libraryItem._id, type: p.metaItem.content.type, name: p.metaItem.content.name,
+            time: p.libraryItem.state.timeOffset } : null)`);
         // moved on while we waited, or Stremio still has the one before
         if (location.hash !== hash || !loop.running || typeof player?.id !== "string" || player.id !== routeIds()?.id) return;
         const video = getVideo();

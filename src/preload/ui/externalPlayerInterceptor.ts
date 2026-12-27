@@ -6,6 +6,7 @@ import { type ExternalPlayer } from '../../interfaces/ExternalPlayerTypes';
 import PlaybackState from '../../utils/PlaybackState';
 import Helpers from '../../utils/Helpers';
 import { getLogger } from '../../utils/logger';
+import { readLibrary } from './libraryItems';
 import { isFinished } from './player/finishedTracker';
 import { removeWhenSaved } from './player/removeFinished';
 import { discordTracker } from '../ui/discordTracker';
@@ -155,11 +156,13 @@ async function launchExternal(player: ExternalPlayer): Promise<void> {
         // Capture Stremio's raw player selection & libraryItem BEFORE navigating back
         const rawPlayerState = await Helpers._eval('core.getState("player")') as {
             selected?: unknown;
-            libraryItem?: { _id?: string; type?: string; name?: string; state?: { timeOffset?: number; duration?: number } };
+            libraryItem?: { _id?: string; state?: { timeOffset?: number } };
         } | null;
 
         const savedOffsetMs = rawPlayerState?.libraryItem?.state?.timeOffset ?? 0;
-        const savedDurationMs = rawPlayerState?.libraryItem?.state?.duration ?? 0;
+        // the player only knows the id and the position, the length is in the library
+        const libraryId = rawPlayerState?.libraryItem?._id;
+        const savedDurationMs = (libraryId && readLibrary().get(libraryId)?.state?.duration) || 0;
         const startTimeSec =
             savedOffsetMs > 5000 && (savedDurationMs <= 0 || savedOffsetMs / savedDurationMs < 0.9)
                 ? savedOffsetMs / 1000
@@ -169,8 +172,8 @@ async function launchExternal(player: ExternalPlayer): Promise<void> {
             selected: rawPlayerState?.selected ?? null,
             runtimeSeconds: parseRuntimeSeconds(playerState.metaDetails?.runtime),
             savedDurationMs: savedDurationMs > 0 ? savedDurationMs : undefined,
-            movie: rawPlayerState?.libraryItem?._id && rawPlayerState.libraryItem.type === 'movie'
-                ? { id: rawPlayerState.libraryItem._id, name: rawPlayerState.libraryItem.name ?? '' }
+            movie: libraryId && playerState.metaDetails?.type === 'movie'
+                ? { id: libraryId, name: playerState.metaDetails.name ?? '' }
                 : undefined,
         };
 
