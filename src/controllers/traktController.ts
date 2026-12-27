@@ -67,9 +67,14 @@ function send(channel: string, payload: unknown): void {
 }
 
 let wasConnected = false;
+// the person is signing out themselves, that needs no explanation
+let leaving = false;
 function changed(): void {
     // the sign-in ran out or was removed: nothing of that account stays around
-    if (wasConnected && !client.connected) endSession();
+    if (wasConnected && !client.connected) {
+        endSession();
+        if (!leaving) message = "Your Trakt sign-in has ended. Connect again.";
+    }
     wasConnected = client.connected;
     send(IPC_CHANNELS.TRAKT_STATUS_CHANGED, status());
 }
@@ -88,7 +93,12 @@ function setClientId(value: unknown): TraktStatus {
     } else if (clientId !== (client.clientId ?? "")) {
         signIn?.abort.abort();
         message = null;
-        client.setClientId(clientId || null);
+        leaving = true;
+        try {
+            client.setClientId(clientId || null);
+        } finally {
+            leaving = false;
+        }
     }
     changed();
     return status();
@@ -133,7 +143,12 @@ function openPage(page: unknown): void {
 
 async function disconnect(): Promise<TraktStatus> {
     message = null;
-    await client.signOut();
+    leaving = true;
+    try {
+        await client.signOut();
+    } finally {
+        leaving = false;
+    }
     return status();
 }
 

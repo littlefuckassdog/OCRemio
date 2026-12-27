@@ -295,7 +295,20 @@ test("a lost sign-in is reported to the page", async () => {
     start();
     assert.equal((await invoke("TRAKT_LOAD_HISTORY", false)).error.code, "expired");
     assert.equal((await invoke("TRAKT_GET_STATUS")).connected, false);
-    assert.ok(fake.sent.some(([channel, s]) => channel === IPC.TRAKT_STATUS_CHANGED && s.connected === false));
+    const [, told] = fake.sent.find(([channel, s]) => channel === IPC.TRAKT_STATUS_CHANGED && s.connected === false);
+    assert.match(told.message, /sign-in has ended/i);
+    assert.match((await invoke("TRAKT_GET_STATUS")).message, /sign-in has ended/i);
+});
+
+test("signing out yourself or changing the Client ID needs no explanation", async () => {
+    seed({ tokens: state.issueTokens() });
+    start();
+    assert.equal((await invoke("TRAKT_DISCONNECT")).message, null);
+    seed({ tokens: state.issueTokens() });
+    start();
+    const status = await invoke("TRAKT_SET_CLIENT_ID", "anotherclientid0123456789");
+    assert.equal(status.connected, false);
+    assert.equal(status.message, null);
 });
 
 test("the packaged app ignores the test server variables", async () => {

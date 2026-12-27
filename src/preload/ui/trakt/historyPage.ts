@@ -18,6 +18,8 @@ const ROUTE_CLASS = "eh-history-route";
 // coming back within this time doesn't ask Trakt again
 const RECHECK_MS = 15_000;
 const DRAW_MS = 250;
+// how long after opening the tab Stremio may still put the focus on Addons
+const ARRIVE_MS = 400;
 
 const state: HistoryViewState = { connected: null, message: null, entries: [], complete: false, loading: false, progress: null, error: null };
 
@@ -32,6 +34,7 @@ let checkedAt = 0;
 let drawTimer: ReturnType<typeof setTimeout> | null = null;
 let selectedClass = "selected";
 let active = false;
+let arrivedAt = 0;
 
 const onRoute = () => location.hash === ROUTE;
 
@@ -164,6 +167,10 @@ function syncTabs(): void {
                 addons.classList.remove(name);
                 addons.setAttribute(UNSELECTED, name);
             }
+            // Stremio focuses the tab of a page it opens, for the keyboard that has to be ours
+            if (addons && document.activeElement === addons && Date.now() - arrivedAt < ARRIVE_MS) {
+                (tab as HTMLElement).focus({ preventScroll: true });
+            }
         } else if (addons?.hasAttribute(UNSELECTED)) {
             addons.classList.add(addons.getAttribute(UNSELECTED)!);
             addons.removeAttribute(UNSELECTED);
@@ -184,6 +191,7 @@ function findContainer(): Element | null {
 function sync(): void {
     const wasActive = active;
     active = onRoute();
+    if (active && !wasActive) arrivedAt = Date.now();
     document.documentElement.classList.toggle(ROUTE_CLASS, active);
     syncTabs();
 
