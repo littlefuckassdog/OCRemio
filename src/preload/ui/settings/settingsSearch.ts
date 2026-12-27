@@ -55,7 +55,7 @@ function collectSearchEntries(): EnhancedSearchEntry[] {
             id: key,
             category: item.id,
             label: item.label,
-            crumb: "Stremio Premium",
+            crumb: "Stremio Reimagined",
             keywords: `${item.id} ${item.label} ${item.summary ?? ""}`.toLowerCase(),
         });
     }
@@ -104,7 +104,7 @@ function collectSearchEntries(): EnhancedSearchEntry[] {
                         id: targetId,
                         category,
                         label,
-                        crumb: `Stremio Premium › ${categoryTitle}`,
+                        crumb: `Stremio Reimagined › ${categoryTitle}`,
                         keywords: `${category} ${categoryTitle} ${label} ${desc} ${buttonTexts.join(" ")} ${selectOptions.join(" ")}`.toLowerCase(),
                     });
                 }
@@ -121,7 +121,7 @@ function collectSearchEntries(): EnhancedSearchEntry[] {
                             id: targetId,
                             category,
                             label: btnLabel,
-                            crumb: `Stremio Premium › ${categoryTitle}`,
+                            crumb: `Stremio Reimagined › ${categoryTitle}`,
                             keywords: `${category} ${categoryTitle} ${btnLabel} ${cleanText(btn.getAttribute("title"))}`.toLowerCase(),
                         });
                     }
@@ -143,7 +143,7 @@ function collectSearchEntries(): EnhancedSearchEntry[] {
                     id: targetId,
                     category,
                     label: name,
-                    crumb: `Stremio Premium › ${categoryTitle} › Shaders`,
+                    crumb: `Stremio Reimagined › ${categoryTitle} › Shaders`,
                     keywords: `shader upscaling glsl ${category} ${categoryTitle} ${name} ${desc}`.toLowerCase(),
                 });
             }
@@ -165,7 +165,7 @@ function collectSearchEntries(): EnhancedSearchEntry[] {
                     id: targetId,
                     category,
                     label: name,
-                    crumb: `Stremio Premium › ${categoryTitle}`,
+                    crumb: `Stremio Reimagined › ${categoryTitle}`,
                     keywords: `${category} ${categoryTitle} ${name} ${desc}`.toLowerCase(),
                 });
             }

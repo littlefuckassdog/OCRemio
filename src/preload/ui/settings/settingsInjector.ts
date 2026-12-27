@@ -69,14 +69,14 @@ export function checkSettings() {
     const pluginsList = readdirSync(properties.pluginsPath).filter(f => f.endsWith(FILE_EXTENSIONS.PLUGIN));
 
     logger.info("Adding 'Enhanced' sections...");
-    settingsBuilder.addSection("enhanced", "Stremio Premium");
-    settingsBuilder.addNavGroup("Stremio Premium", [
+    settingsBuilder.addSection("enhanced", "Stremio Reimagined");
+    settingsBuilder.addNavGroup("Stremio Reimagined", [
         { id: "themes", label: "Themes", icon: getThemeIcon(), summary: "Customize the look and feel" },
         { id: "plugins", label: "Plugins", icon: getPluginIcon(), summary: "Manage installed plugins" },
         { id: "marketplace", label: "Marketplace", icon: getMarketplaceIcon(), summary: "Browse community themes and plugins" },
         { id: "player", label: "Player", icon: getPlayerIcon(), summary: "Skip intro, thumbnails, chapters, shaders, and playback" },
         { id: "controller", label: "Controller", icon: getControllerIcon(), summary: "Gamepad navigation and bindings" },
-        { id: "updates", label: "Client Updates", icon: getUpdateIcon(), summary: "Check for updates and view release notes" },
+        { id: "updates", label: "Client Updates", icon: getUpdateIcon(), summary: "Which version this is" },
         { id: "about", label: "About", icon: getAboutIcon(), summary: "Version and app preferences" },
     ]);
     settingsBuilder.addCategory("Themes", "enhanced", getThemeIcon(), "themes");

@@ -77,7 +77,7 @@ export function setupHardwareAccelerationToggle(): void {
             await alertAPI.showAlert(
                 "info",
                 "Restart Required",
-                "Your hardware acceleration setting has been saved. Please restart Stremio Premium to apply the changes.",
+                "Your hardware acceleration setting has been saved. Please restart Stremio Reimagined to apply the changes.",
                 ["OK"]
             );
         });

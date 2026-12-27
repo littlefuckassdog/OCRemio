@@ -2,6 +2,7 @@
 // Add an entry here and it gets a row.
 import { isAutoSkipEnabled, isSkipSegmentsEnabled, setAutoSkipEnabled, setSkipSegmentsEnabled } from "../player/skipSegments";
 import { isPlayerInfoEnabled, setPlayerInfoEnabled } from "../player/info/playerInfoOverlay";
+import { isRemoveFinishedEnabled, setRemoveFinishedEnabled } from "../player/removeFinished";
 import { isMaturityNoticeEnabled, setMaturityNoticeEnabled } from "../player/maturityNotice";
 
 interface FeatureToggle {
@@ -54,6 +55,18 @@ export const FEATURE_TOGGLE_GROUPS: ToggleGroup[] = [
                 description: "When a title starts, briefly show its age rating (e.g. PG-13 or 16+) and why (violence, language, ...) in the top left. Uses IMDb Parents Guide votes and Wikidata.",
                 get: isMaturityNoticeEnabled,
                 set: setMaturityNoticeEnabled,
+            },
+        ],
+    },
+    {
+        title: "Library",
+        toggles: [
+            {
+                id: "removefinishedToggle",
+                label: "Remove Finished Movies",
+                description: "Take a movie out of your library once you've watched it to the end, or stopped in the last 5%. Series are never removed.",
+                get: isRemoveFinishedEnabled,
+                set: setRemoveFinishedEnabled,
             },
         ],
     },

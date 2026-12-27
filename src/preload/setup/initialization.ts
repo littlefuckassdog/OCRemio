@@ -8,7 +8,6 @@ import { modController } from "../ui/mod/modController";
 export function initializeUserSettings(): void {
     const defaults: Record<string, string> = {
         [STORAGE_KEYS.ENABLED_PLUGINS]: "[]",
-        [STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP]: "true",
         [STORAGE_KEYS.DISCORD_RPC]: "false",
         [STORAGE_KEYS.AUTOKILL_SERVICE]: "true",
     };

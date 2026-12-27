@@ -159,10 +159,10 @@ class DownloadLibrary {
 
         if (url.pathname === "/manifest.json") {
             return json({
-                id: "com.stremio-premium.downloads",
+                id: "com.stremio-reimagined.downloads",
                 version: "1.0.0",
                 name: "Downloaded",
-                description: "Videos downloaded with Stremio Premium",
+                description: "Videos downloaded with Stremio Reimagined",
                 resources: ["stream"],
                 types: ["movie", "series"],
                 catalogs: [],

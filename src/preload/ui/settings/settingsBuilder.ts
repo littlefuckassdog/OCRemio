@@ -19,6 +19,7 @@ import { SUBTITLE_SIZE_STEP_PRESETS, setSubtitleSizeStepState } from "../player/
 import { buildControllerCategoryContent } from "./controllerSettings";
 import { buildUpdatesCategoryContent } from "./updatesSettings";
 import { createClearCacheRow, refreshCacheSize } from "./clearCache";
+import { createTraktRow } from "./traktSettings";
 import { settingsSearch } from "./settingsSearch";
 
 const logger = getLogger("SettingsBuilder");
@@ -132,6 +133,9 @@ function buildPlayerCategoryContent(category: HTMLElement): void {
         category.appendChild(createSub(group.title));
         for (const toggle of group.toggles) category.appendChild(createToggleRow(toggle));
     }
+
+    category.appendChild(createSub("Trakt"));
+    category.appendChild(createTraktRow());
 
     category.appendChild(createSub("Storage"));
     category.appendChild(createClearCacheRow());

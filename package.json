@@ -1,11 +1,12 @@
 {
-  "name": "stremio-premium",
+  "name": "stremio-reimagined",
   "version": "1.0.2",
-  "description": "Stremio Premium: a desktop Stremio client with skip intro, player info, maturity ratings, plugins and themes.",
+  "description": "Stremio Reimagined: Stremio with intro skip and credit skip, automatic library clean-up and Trakt history.",
   "main": "./dist/main.js",
   "scripts": {
     "dist": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node ./copyComponents.js",
     "watch": "tsc -w",
+    "test": "npm run dist && node --test tests/*.test.js",
     "lint": "eslint -c .eslintrc --ext .ts ./src",
     "dev": "node -e \"console.clear()\" && npm run dist && npx electron --log-level=3 ./dist/main.js --devtools",
     "bundle:libmpv": "node ./scripts/bundle-libmpv.js",
@@ -21,11 +22,7 @@
     "lint:flatpak": "bash ./scripts/lint-flatpak.sh",
     "flathub:prepare": "node ./scripts/prepare-flathub-pr.js"
   },
-  "repository": "https://github.com/tr33k/stremio-premium.git",
-  "publish": {
-    "provider": "github",
-    "releaseType": "release"
-  },
+  "repository": "https://github.local.stremio-reimagined.git",
   "author": "tr33k",
   "contributors": [
     "REVENGE977 (original developer, https://github.com/REVENGE977)"
@@ -61,8 +58,8 @@
     "index.html"
   ],
   "build": {
-    "appId": "com.tr33k.stremio-premium",
-    "productName": "Stremio Premium",
+    "appId": "local.stremio-reimagined",
+    "productName": "Stremio Reimagined",
     "asar": true,
     "toolsets": {
       "appimage": "1.0.3"
@@ -70,7 +67,7 @@
     "files": [
       "**/*",
       "!resources/libmpv/**",
-      "!{src,examples,flatpak,scripts,build}/**",
+      "!{src,examples,flatpak,scripts,build,tests}/**",
       "!images/!(icon.*)",
       "!images/screenshots/**",
       "!**/*.{map,iobj,ipdb,pdb}"
@@ -80,11 +77,7 @@
     "directories": {
       "output": "release-builds"
     },
-    "publish": {
-      "provider": "github",
-      "owner": "tr33k",
-      "repo": "stremio-premium"
-    },
+    "publish": null,
     "asarUnpack": [
       "**/register-scheme/build/Release/*.node",
       "**/register-scheme/node-addon-api/src/node-api.target.mk",
@@ -147,11 +140,11 @@
       "category": "AudioVideo",
       "desktop": {
         "entry": {
-          "Name": "Stremio Premium",
+          "Name": "Stremio Reimagined",
           "Comment": "Desktop Stremio client with plugins, themes and embedded libmpv",
           "Categories": "AudioVideo;Video;Player;",
           "MimeType": "x-scheme-handler/stremio;",
-          "StartupWMClass": "stremio-premium"
+          "StartupWMClass": "stremio-reimagined"
         }
       },
       "extraResources": [
@@ -164,13 +157,13 @@
           "to": "icon.png"
         }
       ],
-      "artifactName": "Stremio-Premium-${version}-linux-${arch}.${ext}",
+      "artifactName": "Stremio-Reimagined-${version}-linux-${arch}.${ext}",
       "maintainer": "tr33k <tr33k@users.noreply.github.com>",
       "synopsis": "Unofficial desktop Stremio client",
       "description": "Desktop Stremio client with built-in mpv playback, skip intro, media info and profiles. Unofficial; not affiliated with Stremio."
     },
     "nsis": {
-      "artifactName": "Stremio-Premium-${version}-win-${arch}-Setup.${ext}",
+      "artifactName": "Stremio-Reimagined-${version}-win-${arch}-Setup.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowElevation": true,
@@ -184,21 +177,21 @@
       "installerHeader": "build/installerHeader.bmp",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Stremio Premium",
-      "uninstallDisplayName": "Stremio Premium",
+      "shortcutName": "Stremio Reimagined",
+      "uninstallDisplayName": "Stremio Reimagined",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
       "include": "build/installer.nsh",
-      "menuCategory": "Stremio Premium"
+      "menuCategory": "Stremio Reimagined"
     },
     "portable": {
-      "artifactName": "Stremio-Premium-${version}-win-${arch}-Portable.${ext}"
+      "artifactName": "Stremio-Reimagined-${version}-win-${arch}-Portable.${ext}"
     },
     "dmg": {
-      "artifactName": "Stremio-Premium-${version}-mac-${arch}.${ext}"
+      "artifactName": "Stremio-Reimagined-${version}-mac-${arch}.${ext}"
     },
     "pkg": {
-      "artifactName": "Stremio-Premium-${version}-mac-${arch}-Installer.${ext}",
+      "artifactName": "Stremio-Reimagined-${version}-mac-${arch}-Installer.${ext}",
       "installLocation": "/Applications",
       "welcome": "build/pkg/welcome.html",
       "conclusion": "build/pkg/conclusion.html",
@@ -209,7 +202,7 @@
       "isVersionChecked": false
     },
     "deb": {
-      "artifactName": "Stremio-Premium-${version}-linux-${arch}.${ext}",
+      "artifactName": "Stremio-Reimagined-${version}-linux-${arch}.${ext}",
       "priority": "optional",
       "depends": [
         "libgtk-3-0",

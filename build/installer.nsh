@@ -17,16 +17,16 @@
 ; --- welcome pages ---
 
 !macro customWelcomePage
-  !define MUI_WELCOMEPAGE_TITLE "Welcome to the Stremio Premium ${VERSION} Setup"
+  !define MUI_WELCOMEPAGE_TITLE "Welcome to the Stremio Reimagined ${VERSION} Setup"
   !define MUI_WELCOMEPAGE_TITLE_3LINES
-  !define MUI_WELCOMEPAGE_TEXT "Setup will guide you through the installation of Stremio Premium, a desktop Stremio client with built-in mpv playback, skip intro, media info and profiles.$\r$\n$\r$\nSetup checks which components are already on this computer and only downloads what is missing.$\r$\n$\r$\nIt is recommended that you close Stremio Premium before continuing.$\r$\n$\r$\nClick Next to continue."
+  !define MUI_WELCOMEPAGE_TEXT "Setup will guide you through the installation of Stremio Reimagined, normal Stremio with intro skip and credit skip.$\r$\n$\r$\nSetup checks which components are already on this computer and only downloads what is missing.$\r$\n$\r$\nIt is recommended that you close Stremio Reimagined before continuing.$\r$\n$\r$\nClick Next to continue."
   !insertmacro MUI_PAGE_WELCOME
 !macroend
 
 !macro customUnWelcomePage
-  !define MUI_WELCOMEPAGE_TITLE "Uninstall Stremio Premium"
+  !define MUI_WELCOMEPAGE_TITLE "Uninstall Stremio Reimagined"
   !define MUI_WELCOMEPAGE_TITLE_3LINES
-  !define MUI_WELCOMEPAGE_TEXT "Setup will remove Stremio Premium from your computer.$\r$\n$\r$\nEverything the app stored is deleted as well:$\r$\n  - your sign-in and profiles$\r$\n  - settings, plugins and themes$\r$\n  - the streaming server and its cache$\r$\n$\r$\nFFmpeg and Stremio Service, if they were installed separately, are not touched.$\r$\n$\r$\nClose Stremio Premium, then click Next to continue."
+  !define MUI_WELCOMEPAGE_TEXT "Setup will remove Stremio Reimagined from your computer.$\r$\n$\r$\nEverything the app stored is deleted as well:$\r$\n  - your sign-in and profiles$\r$\n  - settings, plugins and themes$\r$\n  - the streaming server and its cache$\r$\n$\r$\nFFmpeg and Stremio Service, if they were installed separately, are not touched.$\r$\n$\r$\nClose Stremio Reimagined, then click Next to continue."
   !insertmacro MUI_UNPAGE_WELCOME
 !macroend
 
@@ -66,7 +66,7 @@
       StrCpy $OptStartMenu ${BST_CHECKED}
       StrCpy $OptStartup ${BST_UNCHECKED}
       ; keep it on when updating
-      ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Premium"
+      ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Reimagined"
       ${If} $0 != ""
         StrCpy $OptStartup ${BST_CHECKED}
       ${EndIf}
@@ -79,7 +79,7 @@
       Abort
     ${EndIf}
 
-    ${NSD_CreateLabel} 0 0 100% 20u "Select the additional tasks you would like Setup to perform while installing Stremio Premium, then click Next."
+    ${NSD_CreateLabel} 0 0 100% 20u "Select the additional tasks you would like Setup to perform while installing Stremio Reimagined, then click Next."
     Pop $0
 
     ${NSD_CreateLabel} 0 28u 100% 10u "Shortcuts:"
@@ -97,7 +97,7 @@
     Pop $0
     Push $0
     Call MakeBold
-    ${NSD_CreateCheckbox} 10u 94u 100% 12u "&Launch Stremio Premium when Windows starts"
+    ${NSD_CreateCheckbox} 10u 94u 100% 12u "&Launch Stremio Reimagined when Windows starts"
     Pop $ChkStartup
     ${NSD_SetState} $ChkStartup $OptStartup
 
@@ -125,16 +125,16 @@
       StrCpy $FFmpegStatus "Not found on this computer.$\r$\nWill be downloaded during installation (about 200 MB)."
     ${EndIf}
 
-    ${If} ${FileExists} "$APPDATA\stremio-premium\streamingserver\server.js"
+    ${If} ${FileExists} "$APPDATA\stremio-reimagined\streamingserver\server.js"
       StrCpy $ServerStatus "Already installed - will be checked for updates."
     ${Else}
       StrCpy $ServerStatus "Will be downloaded from Stremio during installation (about 7 MB)."
     ${EndIf}
 
     ${If} ${FileExists} "$LOCALAPPDATA\Programs\StremioService\stremio-service.exe"
-      StrCpy $ServiceStatus "Installed. Not required - Stremio Premium has its own streaming server."
+      StrCpy $ServiceStatus "Installed. Not required - Stremio Reimagined has its own streaming server."
     ${Else}
-      StrCpy $ServiceStatus "Not installed. Not required - Stremio Premium has its own streaming server."
+      StrCpy $ServiceStatus "Not installed. Not required - Stremio Reimagined has its own streaming server."
     ${EndIf}
 
     !insertmacro MUI_HEADER_TEXT "Checking Components" "Setup checked what is already installed on this computer."
@@ -168,7 +168,7 @@
     ${NSD_CreateLabel} 32% 78u 68% 20u "$ServiceStatus"
     Pop $0
 
-    ${NSD_CreateLabel} 0 110u 100% 20u "An internet connection is needed for downloads. If something can't be downloaded now, Stremio Premium will finish it on first launch."
+    ${NSD_CreateLabel} 0 110u 100% 20u "An internet connection is needed for downloads. If something can't be downloaded now, Stremio Reimagined will finish it on first launch."
     Pop $0
 
     nsDialogs::Show
@@ -187,19 +187,19 @@
   ${If} $OptStartMenu == ${BST_UNCHECKED}
   ${AndIf} $OptInitialized == "1"
     Delete "$newStartMenuLink"
-    RMDir "$SMPROGRAMS\Stremio Premium"
+    RMDir "$SMPROGRAMS\Stremio Reimagined"
     StrCpy $launchLink "$appExe"
     DetailPrint "Skipped Start menu shortcuts"
   ${Else}
     ; start menu folder with the app + uninstaller
-    CreateShortCut "$SMPROGRAMS\Stremio Premium\Uninstall Stremio Premium.lnk" "$INSTDIR\Uninstall Stremio Premium.exe" "" "$INSTDIR\uninstallerIcon.ico" 0
-    DetailPrint "Created shortcut: Start menu > Stremio Premium > Uninstall Stremio Premium"
+    CreateShortCut "$SMPROGRAMS\Stremio Reimagined\Uninstall Stremio Reimagined.lnk" "$INSTDIR\Uninstall Stremio Reimagined.exe" "" "$INSTDIR\uninstallerIcon.ico" 0
+    DetailPrint "Created shortcut: Start menu > Stremio Reimagined > Uninstall Stremio Reimagined"
   ${EndIf}
   ${If} $OptStartup == ${BST_CHECKED}
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Premium" '"$appExe"'
-    DetailPrint "Stremio Premium will launch when Windows starts"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Reimagined" '"$appExe"'
+    DetailPrint "Stremio Reimagined will launch when Windows starts"
   ${ElseIf} $OptInitialized == "1"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Premium"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Reimagined"
   ${EndIf}
 
   ; fetch the streaming server, only what's missing. output goes to the details log
@@ -213,7 +213,7 @@
 ; the difference, hence doing it here.)
 !macro customUnInstall
   ; remove this first so the folder is empty and gets cleaned up with the app shortcut
-  Delete "$SMPROGRAMS\Stremio Premium\Uninstall Stremio Premium.lnk"
+  Delete "$SMPROGRAMS\Stremio Reimagined\Uninstall Stremio Reimagined.lnk"
 
   ${GetParameters} $R0
   ClearErrors
@@ -221,11 +221,11 @@
   ${If} ${Errors}
     ; real uninstall
     SetShellVarContext current
-    DetailPrint "Removing your Stremio Premium data (sign-in, profiles, settings, plugins, themes)"
-    RMDir /r "$APPDATA\stremio-premium"
+    DetailPrint "Removing your Stremio Reimagined data (sign-in, profiles, settings, plugins, themes)"
+    RMDir /r "$APPDATA\stremio-reimagined"
     DetailPrint "Removing the streaming server cache and update cache"
-    RMDir /r "$LOCALAPPDATA\stremio-premium-updater"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Premium"
+    RMDir /r "$LOCALAPPDATA\stremio-reimagined-updater"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Stremio Reimagined"
     ; stremio:// links, only if they still open this copy
     ReadRegStr $R1 HKCU "Software\Classes\stremio\shell\open\command" ""
     ${If} $R1 == '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'

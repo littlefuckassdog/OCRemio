@@ -1,5 +1,5 @@
 /**
- * Centralized constants for Stremio Premium
+ * Centralized constants for Stremio Reimagined
  * Using constants instead of magic strings improves maintainability
  */
 
@@ -77,8 +77,6 @@ export const STORAGE_KEYS = {
     ENABLED_PLUGINS: 'enabledPlugins',
     CURRENT_THEME: 'currentTheme',
     DISCORD_RPC: 'discordrichpresence',
-    CHECK_UPDATES_ON_STARTUP: 'checkForUpdatesOnStartup',
-    SKIPPED_CLIENT_VERSION: 'skippedClientVersion',
     AUTOKILL_SERVICE: 'autokillService',
     EXTERNAL_PLAYER: 'externalPlayer',
     EXTERNAL_PLAYER_VLC_PATH: 'externalPlayerVlcPath',
@@ -92,6 +90,8 @@ export const STORAGE_KEYS = {
     AUTO_SKIP_SEGMENTS: 'enhanced_auto_skip_segments',
     PLAYER_INFO_OVERLAY: 'enhanced_player_info_overlay',
     MATURITY_NOTICE: 'enhanced_maturity_notice',
+    REMOVE_FINISHED: 'enhanced_remove_finished',
+    HISTORY_FILTER: 'enhanced_history_filter',
 } as const;
 
 /** Maps a player name to its custom-path storage key. */
@@ -146,6 +146,17 @@ export const IPC_CHANNELS = {
     DOWNLOAD_PROGRESS: 'download-progress',
     GET_STREAM_CACHE_SIZE: 'get-stream-cache-size',
     CLEAR_STREAM_CACHE: 'clear-stream-cache',
+    TRAKT_GET_STATUS: 'trakt-get-status',
+    TRAKT_STATUS_CHANGED: 'trakt-status-changed',
+    TRAKT_SET_CLIENT_ID: 'trakt-set-client-id',
+    TRAKT_CONNECT: 'trakt-connect',
+    TRAKT_CANCEL_CONNECT: 'trakt-cancel-connect',
+    TRAKT_OPEN_PAGE: 'trakt-open-page',
+    TRAKT_DISCONNECT: 'trakt-disconnect',
+    TRAKT_IMPORT: 'trakt-import',
+    TRAKT_IMPORT_PROGRESS: 'trakt-import-progress',
+    TRAKT_LOAD_HISTORY: 'trakt-load-history',
+    TRAKT_HISTORY_PAGE: 'trakt-history-page',
     CONTROLLER_SET_ENABLED: 'controller-set-enabled',
     CONTROLLER_GET_CONNECTED: 'controller-get-connected',
     CONTROLLER_EVENT: 'controller-event',
@@ -166,13 +177,13 @@ export const URLS = {
     STREMIO_WEB: 'https://web.stremio.com/',
     STREMIO_WEB_ADD_ADDON: 'https://web.stremio.com/#/addons?addon=',
     REGISTRY: 'https://raw.githubusercontent.com/REVENGE977/stremio-enhanced-registry/refs/heads/main/registry.json',
-    VERSION_CHECK: 'https://github.com/tr33k/stremio-premium/raw/main/version',
-    RELEASES_API: 'https://api.github.com/repos/tr33k/stremio-premium/releases/latest',
-    RELEASES_PAGE: 'https://github.com/tr33k/stremio-premium/releases/latest',
     STREMIO_SERVICE_GITHUB_API: "https://api.github.com/repos/Stremio/stremio-service/releases/latest",
     STREMIO_SERVICE_DOWNLOAD_PAGE: "https://www.stremio.com/download-service",
     // local streaming server (Stremio Service or our server.js), same port everywhere
     STREAMING_SERVER: 'http://127.0.0.1:11470',
+    TRAKT_API: 'https://api.trakt.tv',
+    TRAKT_AUTH: 'https://auth.trakt.tv',
+    TRAKT_NEW_APP: 'https://app.trakt.tv/settings/apps/api/new',
 } as const;
 
 // server.js (Stremio streaming server) Download URL

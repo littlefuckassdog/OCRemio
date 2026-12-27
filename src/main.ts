@@ -28,6 +28,7 @@ import { mpvPlayerController } from "./controllers/mpvPlayerController";
 import { setupServiceController, terminateStremioServiceIfEnabled } from "./controllers/serviceController";
 import { downloadController } from "./controllers/downloadController";
 import { streamCacheController } from "./controllers/streamCacheController";
+import { traktController } from "./controllers/traktController";
 import { trayController, resolveAppIconPath } from "./controllers/trayController";
 import { gamepadController } from "./controllers/gamepadController";
 import { subtitleProxyController } from "./controllers/subtitleProxyController";
@@ -299,7 +300,7 @@ async function prepareServerAndExit() {
 
 app.on("ready", async () => {
     if (prepareServerOnly) return prepareServerAndExit();
-    logger.info("Stremio Premium version: v" + Updater.getCurrentVersion());
+    logger.info("Stremio Reimagined version: v" + Updater.getCurrentVersion());
     logger.info("Running on NodeJS version: " + process.version);
     logger.info("Running on Electron version: v" + process.versions.electron);
     logger.info("Running on Chromium version: v" + process.versions.chrome);
@@ -372,6 +373,7 @@ app.on("ready", async () => {
     externalPlayerController.initIPC();
     downloadController.initIPC();
     streamCacheController.initIPC();
+    traktController.initIPC(userDataPath);
     gamepadController.initIPC(() => mainWindow);
 
     // the portable version runs from a temp folder that's gone afterwards, links have to
@@ -425,7 +427,7 @@ async function useBuiltInServer(showSetupWindow: boolean) {
     const result = await Helpers.showAlert(
         "warning",
         "Streaming server unavailable",
-        "Stremio Premium couldn't download its streaming server. Check your internet connection and restart the app, or install Stremio Service instead.",
+        "Stremio Reimagined couldn't download its streaming server. Check your internet connection and restart the app, or install Stremio Service instead.",
         ["Install Stremio Service", "Close"]
     );
     if (result === 0) {

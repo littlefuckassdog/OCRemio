@@ -16,7 +16,6 @@ import { connectStreamingServer } from "./setup/serverConnection";
 import { watchStreamingServerStatus } from "./setup/streamingServerStatus";
 import { addTitleBar, getTransparencyStatus } from "./ui/titleBar";
 import { checkSettings } from "./ui/settings/settingsInjector";
-import { checkClientUpdate } from "./ui/settings/updatesSettings";
 import { checkExternalPlayer, initExternalPlayerSync } from "./ui/externalPlayerInterceptor";
 import { applyThemeAPI } from "./api/applyTheme";
 import { gpuRendererAPI } from "./api/gpuRenderer";
@@ -33,6 +32,9 @@ import { setupChapterMarkers, setChapterMarkersEnabledState } from "./ui/player/
 import { setupSkipSegments } from "./ui/player/skipSegments";
 import { setupPlayerInfoOverlay } from "./ui/player/info/playerInfoOverlay";
 import { setupMaturityNotice } from "./ui/player/maturityNotice";
+import { setupRemoveFinished } from "./ui/player/removeFinished";
+import { setupTraktImport } from "./ui/trakt/importButton";
+import { setupHistoryPage } from "./ui/trakt/historyPage";
 import { setupHideToTray, setupSwitchAria } from "./ui/hideToTray";
 import { setupShaderControls, setShaderControlsState } from "./ui/player/shaderControls";
 import { setupStatsOverlay } from "./ui/player/statsOverlay";
@@ -147,6 +149,9 @@ window.addEventListener("load", () => {
     setupSkipSegments();
     setupPlayerInfoOverlay();
     setupMaturityNotice();
+    setupRemoveFinished();
+    setupTraktImport();
+    setupHistoryPage();
     // kids lock was removed, drop what it left behind
     for (const key of ["enhanced_kids_profiles", "enhanced_kids_ratings", "enhanced_kids_active_last"]) localStorage.removeItem(key);
     setupHideToTray();
@@ -250,11 +255,6 @@ window.addEventListener("load", () => {
             ensureBridgeVideo();
         }
     });
-
-    // Auto update check
-    if (localStorage.getItem(STORAGE_KEYS.CHECK_UPDATES_ON_STARTUP) === "true") {
-        checkClientUpdate(false).catch(console.error);
-    }
 
     // Discord RPC
     if (localStorage.getItem(STORAGE_KEYS.DISCORD_RPC) === "true") {
