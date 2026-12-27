@@ -375,7 +375,8 @@ function startPolling(player: LaunchablePlayer, child: ReturnType<typeof spawn>)
             if (win.isDestroyed()) return;
 
             if (activeSession) {
-                if (Number.isFinite(status.position) && status.position >= 0) {
+                // VLC goes back to 0 when the video is over but its window stays open
+                if (Number.isFinite(status.position) && status.position >= 0 && status.state !== 'stopped') {
                     activeSession.lastPosition = status.position;
                 }
                 if (status.duration && Number.isFinite(status.duration) && status.duration > 0) {

@@ -6,6 +6,8 @@ import { type ExternalPlayer } from '../../interfaces/ExternalPlayerTypes';
 import PlaybackState from '../../utils/PlaybackState';
 import Helpers from '../../utils/Helpers';
 import { getLogger } from '../../utils/logger';
+import { isFinished } from './player/finishedTracker';
+import { removeWhenSaved } from './player/removeFinished';
 import { discordTracker } from '../ui/discordTracker';
 
 const logger = getLogger("ExternalPlayerInterceptor");
@@ -18,6 +20,7 @@ interface SavedExternalPlaybackContext {
     selected: unknown;
     runtimeSeconds?: number;
     savedDurationMs?: number;
+    movie?: { id: string; name: string };
 }
 
 let activeExternalContext: SavedExternalPlaybackContext | null = null;
@@ -40,6 +43,8 @@ async function syncProgressToStremio(positionSec: number, durationSec: number | 
     if (durationMs <= 0 && ctx.savedDurationMs && ctx.savedDurationMs > 0) {
         durationMs = ctx.savedDurationMs;
     }
+    // from here on the length is a guess, not good enough to call a movie finished
+    const watchedToEnd = isFinished(timeMs, durationMs);
     if (durationMs <= 0 && ctx.runtimeSeconds && ctx.runtimeSeconds > 0) {
         durationMs = ctx.runtimeSeconds * 1000;
     }
@@ -49,6 +54,7 @@ async function syncProgressToStremio(positionSec: number, durationSec: number | 
     }
 
     const isCompleted = durationMs > 0 && timeMs / durationMs >= 0.9;
+    const startedAt = Date.now();
     const selectedJson = JSON.stringify(ctx.selected);
 
     try {
@@ -93,6 +99,7 @@ async function syncProgressToStremio(positionSec: number, durationSec: number | 
             `Saved position: ${Helpers.formatTime(positionSec)}`,
             "success"
         );
+        if (watchedToEnd && ctx.movie) void removeWhenSaved({ ...ctx.movie, startedAt });
     } catch (err) {
         logger.error(`Failed to sync external player progress to Stremio: ${err}`);
     }
@@ -148,7 +155,7 @@ async function launchExternal(player: ExternalPlayer): Promise<void> {
         // Capture Stremio's raw player selection & libraryItem BEFORE navigating back
         const rawPlayerState = await Helpers._eval('core.getState("player")') as {
             selected?: unknown;
-            libraryItem?: { state?: { timeOffset?: number; duration?: number } };
+            libraryItem?: { _id?: string; type?: string; name?: string; state?: { timeOffset?: number; duration?: number } };
         } | null;
 
         const savedOffsetMs = rawPlayerState?.libraryItem?.state?.timeOffset ?? 0;
@@ -162,6 +169,9 @@ async function launchExternal(player: ExternalPlayer): Promise<void> {
             selected: rawPlayerState?.selected ?? null,
             runtimeSeconds: parseRuntimeSeconds(playerState.metaDetails?.runtime),
             savedDurationMs: savedDurationMs > 0 ? savedDurationMs : undefined,
+            movie: rawPlayerState?.libraryItem?._id && rawPlayerState.libraryItem.type === 'movie'
+                ? { id: rawPlayerState.libraryItem._id, name: rawPlayerState.libraryItem.name ?? '' }
+                : undefined,
         };
 
         const streamUrl = playerState.stream.content.url;
