@@ -2,9 +2,9 @@
 
 <img src="./images/icon.png" width="96" alt="">
 
-# Stremio Premium
+# Stremio Reimagined
 
-An unofficial Stremio desktop app with a better player.<br>
+Normal Stremio with intro skip and credit skip. A personal build of Stremio Premium by tr33k, see [UPDATING.md](UPDATING.md).<br>
 Windows, macOS and Linux.
 
 [![Release](https://img.shields.io/github/v/release/tr33k/stremio-premium?style=flat-square&color=7B5BF5&cacheSeconds=3600)](https://github.com/tr33k/stremio-premium/releases/latest)
