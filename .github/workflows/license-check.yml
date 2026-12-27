@@ -1,0 +1,28 @@
+name: libmpv license check
+on:
+  push:
+    branches:
+      - license-check
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          sudo apt-get install -y p7zip-full >/dev/null
+          gh release view 2026-12-27-aa2027d87d -R zhongfly/mpv-winbuild --json assets --jq '.assets[].name'
+          for p in 'mpv-dev-x86_64-20261227-git-aa2027d87d.7z' 'mpv-dev-lgpl-x86_64-2*.7z'; do
+            mkdir -p d && gh release download 2026-12-27-aa2027d87d -R zhongfly/mpv-winbuild -p "$p" -D d
+            7z x -y -oout d/*.7z >/dev/null
+            echo "=== $p"; ls -la out out/*
+            F=$(find out -iname '*mpv-2.dll')
+            strings -n 6 "$F" | grep -iE 'nonfree|unredistributable|GPL version|--enable-|--disable-|fdk' | cut -c1-3000 | sort -u | head -60
+            rm -rf d out
+          done
+          git clone -q --depth 1 https://github.com/shinchiro/mpv-winbuild-cmake s
+          cat s/packages/ffmpeg.cmake
+          git clone -q --depth 1 https://github.com/zhongfly/mpv-winbuild z
+          grep -rniE 'nonfree|lgpl|fdk' z s | cut -c1-300 | head -60
