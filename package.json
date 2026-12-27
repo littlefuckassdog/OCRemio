@@ -98,6 +98,22 @@
         {
           "from": "resources/libmpv/win-${arch}/libmpv-2.dll",
           "to": "libmpv-2.dll"
+        },
+        {
+          "from": "resources/libmpv/win-${arch}/libmpv-source.txt",
+          "to": "libmpv-source.txt"
+        },
+        {
+          "from": "LICENSE.md",
+          "to": "LICENSE.OCRemio.md"
+        },
+        {
+          "from": "THIRD-PARTY-NOTICES.md",
+          "to": "THIRD-PARTY-NOTICES.md"
+        },
+        {
+          "from": "licenses",
+          "to": "licenses"
         }
       ]
     },

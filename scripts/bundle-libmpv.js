@@ -194,7 +194,10 @@ async function bundleWindows(arch, force) {
 	const outDir = path.join(OUTPUT_BASE, `win-${arch}`);
 	const outDll = path.join(outDir, 'libmpv-2.dll');
 
-	if (!force && fs.existsSync(outDll) && fs.statSync(outDll).size > 0) {
+	// goes into the app next to the DLL, the GPL asks for a pointer to the exact source
+	const outSource = path.join(outDir, 'libmpv-source.txt');
+
+	if (!force && fs.existsSync(outSource) && fs.existsSync(outDll) && fs.statSync(outDll).size > 0) {
 		log(`Windows libmpv-2.dll already bundled at ${outDll} (use --force to re-download).`);
 		return;
 	}
@@ -204,6 +207,7 @@ async function bundleWindows(arch, force) {
 	if (override) {
 		cleanDir(outDir);
 		fs.copyFileSync(override, outDll);
+		fs.writeFileSync(outSource, `libmpv-2.dll was supplied by whoever built this copy (ELECTRON_LIBMPV_PATH).\nmpv source: https://github.com/mpv-player/mpv\n`);
 		log(`Copied libmpv-2.dll from ELECTRON_LIBMPV_PATH to ${outDll}`);
 		return;
 	}
@@ -255,6 +259,18 @@ async function bundleWindows(arch, force) {
 
 		cleanDir(outDir);
 		fs.copyFileSync(dllPath, outDll);
+		// mpv-dev-x86_64-20261227-git-0123abcdef.7z
+		const commit = /-git-([0-9a-f]+)\.7z$/i.exec(asset.name)?.[1];
+		fs.writeFileSync(outSource, [
+			`libmpv-2.dll comes unmodified from ${asset.name}`,
+			asset.browser_download_url,
+			'',
+			`mpv source: https://github.com/mpv-player/mpv${commit ? `/tree/${commit}` : ''}`,
+			'Build scripts, patches and the source of every library built into it:',
+			'https://github.com/zhongfly/mpv-winbuild',
+			'https://github.com/shinchiro/mpv-winbuild-cmake',
+			'',
+		].join('\n'));
 		log(`Bundled ${outDll} (${(fs.statSync(outDll).size / (1024 * 1024)).toFixed(1)} MB)`);
 	} finally {
 		fs.rmSync(tmpDir, { recursive: true, force: true });

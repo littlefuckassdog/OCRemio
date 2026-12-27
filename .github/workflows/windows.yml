@@ -1,0 +1,94 @@
+name: Windows build
+
+# Builds and checks the Windows x64 installer and portable version. Publishes nothing.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - windows-build
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '23.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      # Exact versions from package-lock.json; no package runs install scripts on its own.
+      - run: npm ci --ignore-scripts
+      - run: npm rebuild @kmamal/sdl
+      - run: node node_modules/electron/install.js
+      - run: npx --no-install electron-rebuild -f --arch=x64 -o electron-libmpv
+      - run: npm test
+      - name: Package
+        shell: bash
+        run: npm run build:win:x64 -- --publish never
+
+      - name: Check what is inside
+        shell: bash
+        run: |
+          cd release-builds/win-unpacked
+          cat libmpv-source.txt
+          ls -la LICENSE* THIRD-PARTY-NOTICES.md licenses libmpv-2.dll
+          test -f LICENSE.electron.txt && test -f LICENSES.chromium.html
+          test ! -e resources/app-update.yml
+          # FFmpeg built with this must not be passed on
+          if grep -aq -e '--enable-nonfree' libmpv-2.dll; then echo "nonfree FFmpeg"; exit 1; fi
+          grep -aoE -e '--enable-(gpl|version3)' libmpv-2.dll | sort -u || true
+          find . -name '*.dll' -o -name '*.node' -o -name '*.exe'
+
+      - name: Start both versions
+        shell: pwsh
+        run: |
+          function Test-Window($label) {
+            $deadline = (Get-Date).AddSeconds(120)
+            do {
+              Start-Sleep 3
+              $p = Get-Process OCRemio -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | Select-Object -First 1
+            } until ($p -or (Get-Date) -gt $deadline)
+            if (-not $p) { throw "$label opened no window" }
+            Start-Sleep 25
+            $p.Refresh()
+            Write-Host "$label window title: $($p.MainWindowTitle), responding: $($p.Responding)"
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            New-Item -ItemType Directory -Force checks | Out-Null
+            $bmp.Save("$PWD/checks/$label.png")
+            if ($p.MainWindowTitle -ne 'OCRemio' -or -not $p.Responding) { throw "$label did not start properly" }
+            Get-Process OCRemio -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-Sleep 5
+          }
+          Start-Process (Get-Item release-builds/*-Portable.exe).FullName
+          Test-Window 'portable'
+          $setup = Start-Process (Get-Item release-builds/*-Setup.exe).FullName -ArgumentList '/S' -PassThru
+          if (-not $setup.WaitForExit(600000)) { throw 'the installer did not finish' }
+          if ($setup.ExitCode -ne 0) { throw "the installer ended with $($setup.ExitCode)" }
+          Get-Process OCRemio -ErrorAction SilentlyContinue | Stop-Process -Force
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles -Recurse -Filter OCRemio.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          Write-Host "Installed: $($exe.FullName)"
+          Start-Process $exe.FullName
+          Test-Window 'installed'
+
+      - name: Checksums
+        if: always()
+        shell: pwsh
+        run: Get-FileHash release-builds/*.exe | Format-List
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: OCRemio-windows
+          path: |
+            release-builds/*.exe
+            checks/*.png
