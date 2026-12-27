@@ -263,6 +263,10 @@ export class TraktClient {
             return;
         }
         if (reply.status === 429 || reply.status >= 500) throw new TraktError("network", "Trakt is having problems right now. Try again later.");
+        // only when Trakt itself says no. a firewall page can answer 403 too, the token is still good then
+        if ((reply.status !== 400 && reply.status !== 401) || typeof reply.body?.error !== "string") {
+            throw new TraktError("network", "Trakt couldn't renew your sign-in right now. Try again later.");
+        }
         this.loseConnection(tokens.accessToken);
         throw new TraktError("expired", EXPIRED);
     }
