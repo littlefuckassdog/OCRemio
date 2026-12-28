@@ -9,6 +9,7 @@ const MARK = "data-enhanced-downloads-nav";
 const OUTLINE = "data-enhanced-settings-outline";
 const NAV = 'nav[class*="vertical-nav-bar"]';
 const SETTINGS = 'a[href="#/settings"]';
+const PAGE = '[class*="settings-container"]';
 const LABEL = "Downloads";
 
 const ICON = '<path d="M256 64v256m0 0 96-96m-96 96-96-96M80 320v80a48 48 0 0 0 48 48h256a48 48 0 0 0 48-48v-80" style="stroke: currentcolor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 32; fill: none;"></path>';
@@ -67,8 +68,11 @@ function addTo(nav: Element): void {
 }
 
 function update(): void {
-    const open = location.hash === ROUTE;
-    if (document.documentElement.hasAttribute(OPEN) !== open) document.documentElement.toggleAttribute(OPEN, open);
+    // Stremio takes a picture of the old page for its fade after the address changed. So this starts when
+    // the settings page is there, and lasts until the next page has replaced it.
+    const root = document.documentElement;
+    const open = !!document.querySelector(PAGE) && (location.hash === ROUTE || (root.hasAttribute(OPEN) && !location.hash.startsWith("#/settings")));
+    if (root.hasAttribute(OPEN) !== open) root.toggleAttribute(OPEN, open);
     for (const nav of document.querySelectorAll(NAV)) {
         addTo(nav);
         const link = nav.querySelector(`[${MARK}]`);

@@ -594,6 +594,8 @@ export const settingsBuilder = {
 
     // Show our page while the url is #/settings/enhanced[/<id>], otherwise stay out of the way.
     updateRoute: (): void => {
+        // leaving: Stremio fades from a picture of this page to the next one, so it has to stay as it was
+        if (!location.hash.startsWith("#/settings")) return;
         const applyRouteState = (): boolean => {
             const content = document.querySelector(SELECTORS.SETTINGS_CONTENT);
             if (!content) return false;
