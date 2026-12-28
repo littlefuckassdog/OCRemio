@@ -92,13 +92,6 @@
             lines: Array.isArray(o.lines) ? o.lines.filter((l) => typeof l === "string").map(cut).filter(Boolean).slice(0, 1000) : null,
         };
     }
-    // the text before the link and the line after it, either possibly empty
-    function inviteMessage(sess) {
-        const own = sess.invite || {};
-        const text = own.text != null ? own.text : INVITE_TEXT, lines = own.lines || INVITE_LINES;
-        if (sess.line === undefined) sess.line = lines.length ? lines[Math.floor(Math.random() * lines.length)] : "";
-        return { text, line: settings.inviteLine === false ? "" : sess.line };
-    }
     const makeInvite = (sess, code) => Token.pack(sess, code) || legacyInvite(sess, code);
     const hostOf = (u) => { try { return new URL(u).host; } catch (e) { return String(u); } };
     // the relay that delivers first most often

@@ -33,7 +33,9 @@
 
     // follow the host to their title
     function maybeFollow() {
-        if (!followPending || !settings.autoFollow || isHost() || !S.room || !S.room.media) return;
+        if (!followPending || !settings.autoFollow || !S.room || !S.room.media) return;
+        // the host goes along with someone else's pick, but not with their own
+        if (isHost() && !pickedByOther()) { followPending = false; return; }
         const key = S.room.media.key, page = titlePage(key);
         if (!page) return;
         followPending = false;
@@ -160,7 +162,8 @@
             const rk = S.room && S.room.media && S.room.media.key;
             // joined: the room was already on this title
             // when the title was opened: a new room's visit starts afresh on the same video
-            if (opened.key !== key) opened = { key, at: Date.now() };
+            // own: you opened this yourself while in the room, so it's a pick for everyone (not the room's title, or one it just left)
+            if (opened.key !== key) opened = { key, at: Date.now(), own: ownPick(key) };
             visit = { key, since: Date.now(), openedAt: opened.at, joined: !!(key && inRoom() && S.rs && rk === key), settled: false, atBoot: !!key && key === bootKey };
             pending = { paused: null, pausedAt: 0, pos: null, posAt: 0 };
             appliedRate = null; askedRate = null;
@@ -169,7 +172,18 @@
         return visit;
     }
     const isOurSeek = (t) => pending.pos !== null && Math.abs(t - pending.pos) < 3;
-    const hostStarting = () => isHost() && !visit.joined && !visit.settled;
+    function ownPick(key) {
+        const rk = S.room && S.room.media && S.room.media.key;
+        if (!key || !inRoom() || !S.rs || S.conn !== "connected" || key === rk || key === bootKey) return false;
+        if (arrivedFromRoom && arrivedFromRoom.key === key && Date.now() - arrivedFromRoom.at < 60000) return false;
+        return Date.now() - (leftKeys.get(key) || 0) > 15000;
+    }
+    const leftKeys = new Map(); // titles the room has moved on from, and when
+    const pickedByOther = () => !!(S.room && S.room.media && S.room.media.by && S.room.media.by !== S.you);
+    // anyone's pick while everyone has control; needs a room host that takes them
+    const picking = () => !!(opened.own && opened.key === visit.key && canControl() && (isHost() || S.room.picks));
+    // you're starting a title for the room: your own pick, or the host's title when the room opened
+    const hostStarting = () => !visit.joined && !visit.settled && (picking() || (isHost() && !pickedByOther()));
     // the host's new title has reached Stremio's start and is playing (or has been steady for 2.5 s)
     function hostStartReady(v, vis) {
         if (betweenStreams(v) || atEnd(v) || seekingOf(v)) return false;

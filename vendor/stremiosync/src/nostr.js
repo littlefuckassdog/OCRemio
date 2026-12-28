@@ -242,7 +242,7 @@
                 wait: /^(everyone|host|off)$/.test(snap.wait) ? snap.wait : "off", rememberHost: snap.rememberHost === true, hold: null,
                 maxDiff: cleanDiff(snap.maxDiff), catchupAt: cleanCatchup(snap.catchupAt), aheadAt: cleanAhead(snap.aheadAt), excused: [],
                 size: cleanSize(snap.size) || 10000, guard: snap.guard !== false,
-                media: { key: snap.media && typeof snap.media.key === "string" ? snap.media.key : "", title: snap.media && typeof snap.media.title === "string" ? snap.media.title : "", src: cleanSrc(snap.media && snap.media.src) },
+                media: { key: snap.media && typeof snap.media.key === "string" ? snap.media.key : "", title: snap.media && typeof snap.media.title === "string" ? snap.media.title : "", src: cleanSrc(snap.media && snap.media.src), by: snap.media && typeof snap.media.by === "string" ? snap.media.by : undefined },
                 state: { paused: rs.paused !== false, pos: clampPos(rs.pos), at: finite(rs.at) ? rs.at : Clock.mono(), rate: rs.rate > 0 ? rs.rate : 1, seq: finite(rs.seq) ? rs.seq : 0, ...(rs.prev > 0 ? { prev: rs.prev } : {}) },
             };
             // a host back in a room that remembers them: paused where the members stopped, without its title once too late
@@ -260,7 +260,7 @@
             // 0 under 0.15 s, else tenths
             const shownDrift = (d) => Math.abs(d) < 0.15 ? 0 : Math.round(d * 10) / 10;
             const build = () => ({
-                code, mode: R.mode, pauseWhen: R.pauseWhen, wait: R.wait, maxDiff: R.maxDiff, catchupAt: R.catchupAt, aheadAt: R.aheadAt, rememberHost: R.rememberHost, size: R.size, guard: R.guard, excused: R.excused.slice(), waiting: R.hold ? R.hold.waiting.slice() : [], hostId: R.host, media: { ...R.media, src: R.media.src.slice() },
+                code, picks: true, mode: R.mode, pauseWhen: R.pauseWhen, wait: R.wait, maxDiff: R.maxDiff, catchupAt: R.catchupAt, aheadAt: R.aheadAt, rememberHost: R.rememberHost, size: R.size, guard: R.guard, excused: R.excused.slice(), waiting: R.hold ? R.hold.waiting.slice() : [], hostId: R.host, media: { ...R.media, src: R.media.src.slice() },
                 members: [...R.members.values()].sort((a, b) => a.order - b.order).map((m) => {
                     const e = { id: m.id, name: m.name, host: m.id === R.host, inPlayer: m.inPlayer, pick: !!m.picking, paused: m.paused, buf: m.buf, same: !!m.key && m.key === R.media.key };
                     if (m.cant) e.cant = m.cant;
@@ -525,10 +525,13 @@
                     case "guard": if (isHost && typeof m.guard === "boolean") { R.guard = m.guard; sendRoom(now); } break;
                     case "media":
                         mem.key = clampStr(m.key, 512); mem.inPlayer = !!m.key;
-                        if (isHost && mem.key && mem.key !== R.media.key) {
+                        // a new title is anyone's to pick while everyone has control. Unmarked ones are only the host's, and
+                        // don't undo someone else's pick
+                        const picked = (m.pick === true && (isHost || R.mode === "shared")) || (isHost && (!R.media.by || R.media.by === pub));
+                        if (picked && mem.key && mem.key !== R.media.key) {
                             const old = R.state;
                             R.hold = null; R.excused = [];
-                            R.media = { key: mem.key, title: clampStr(m.title, 200), src: cleanSrc(m.src) };
+                            R.media = { key: mem.key, title: clampStr(m.title, 200), src: cleanSrc(m.src), by: pub };
                             R.state = { paused: !!m.paused, pos: clampPos(m.pos), at, rate: 1, seq: R.state.seq + 1 };
                             R.movedSeq = R.state.seq;
                             for (const x of R.members.values()) { x.watching = watchingNow(x); x.dur = 0; }
@@ -537,10 +540,10 @@
                             emit(null, stateMsg("media", mem.name, now, pub));
                             return;
                         }
-                        if (isHost && mem.key === R.media.key) {
+                        if ((isHost || pub === R.media.by) && mem.key === R.media.key) {
                             if (m.title) R.media.title = clampStr(m.title, 200);
                             const src = cleanSrc(m.src);
-                            if (src.length && src.join() !== R.media.src.join()) R.media.src = src;
+                            if (src.length && pub === (R.media.by || R.host) && src.join() !== R.media.src.join()) R.media.src = src;
                         }
                         track(pub, mem, now);
                         dirty = true;
@@ -1213,7 +1216,11 @@
         const prevKey = S.room && S.room.media && S.room.media.key;
         S.room = m;
         const key = m.media && m.media.key;
-        if (key && key !== prevKey) followPending = true;
+        if (key && key !== prevKey) {
+            followPending = true;
+            if (prevKey) leftKeys.set(prevKey, Date.now());
+            if (opened.key !== key) opened.own = false; // a newer title wins over one you're still loading
+        }
         if (key) roomEnded = false;
         noteHost();
         maybeFollow();

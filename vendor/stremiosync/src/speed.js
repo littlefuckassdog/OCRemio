@@ -179,15 +179,16 @@
         }
 
         // a host's new title is announced once it has started where Stremio put it, with its file's fingerprints
-        if (v && key && isHost() && !vis.joined && !vis.settled) {
+        if (v && key && hostStarting()) {
             if ((notice === false || (notice === null && now > vis.since + 5000)) && hostStartReady(v, vis) && mySrc.key === key && mySrc.prints) {
                 vis.settled = true; sentKey = key;
+                opened.own = false;
                 note("your new title started at", fmt(v.currentTime || 0), v.paused ? "(paused)" : "(playing)", "→ the room starts from there");
-                const media = { key, title: mediaTitle(), src: mySrc.prints };
+                const media = { key, title: mediaTitle(), src: mySrc.prints, by: S.you };
                 titleSent = media.title;
                 sentSrc = media.src.join();
                 const held = !!(load && load.key === key && load.holdStart);
-                send({ t: "media", ...media, pos: v.currentTime || 0, paused: held ? false : !!v.paused, at: rt });
+                send({ t: "media", key, title: media.title, src: media.src, pick: true, pos: v.currentTime || 0, paused: held ? false : !!v.paused, at: rt });
                 // adopt it now so the old room state isn't applied
                 S.rs = { paused: !!v.paused, pos: v.currentTime || 0, at: rt, rate: 1, seq: (S.rs && S.rs.seq) || 0 };
                 if (held) { S.rs.paused = true; S.rs.hold = true; }
@@ -259,7 +260,7 @@
         const cantPlayNow = !!key && key === rk2 && stremioFailed();
         if (cantPlayNow !== lastCantPlay) { lastCantPlay = cantPlayNow; lastStatus = 0; if (cantPlayNow) note("Stremio's player can't play your stream of the room's title: the room won't wait for you"); }
         // we open what the host plays, so a new title waits for us (not one without a page to open)
-        const followNow = settings.autoFollow && !isHost() && !(rk2 && !titlePage(rk2));
+        const followNow = settings.autoFollow && (!isHost() || pickedByOther()) && !(rk2 && !titlePage(rk2));
         if (followNow !== lastFollow) { lastFollow = followNow; lastStatus = 0; }
         // an addon installed since: the title can be opened after all
         if (cantNow && cantOpen.byAddons && Date.now() - cantOpen.checked > 5000) {

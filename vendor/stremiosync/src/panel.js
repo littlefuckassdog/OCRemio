@@ -19,17 +19,18 @@
     function buildView(v) {
         if (v === "linkinvite") {
             panel.innerHTML = header("Watch Together") + `<div class="card"><div style="font-weight:700">Join this watch party?</div>
-              <div class="note" style="margin-top:8px">The room runs on <b>${esc(S.linkInvite.where)}</b>, which can see your IP address. The people in it see your name and picture, and the host can open titles and start playback here.</div>
+              <div class="note" style="margin-top:8px">The room runs on <b>${esc(S.linkInvite.where)}</b>, which can see your IP address. The people in it see your name and picture, and can open titles and start playback here.</div>
               ${S.session ? `<div class="note" style="margin-top:8px">You'll leave the room you're in.</div>` : ""}</div>
               <button class="btn" data-a="linkjoin">Join</button><button class="btn ghost" data-a="linkignore">Don't join</button>`;
         } else if (v === "prefs") {
-            panel.innerHTML = header("Settings") + PREFS.map((p) => {
+            panel.innerHTML = `<div class="hd stick"><button class="x" data-a="prefsdone" title="Back" aria-label="Back">←</button><h3>Settings</h3></div>`
+                + `<div class="note">"Room" settings follow the host.</div>` + PREFS.map((p) => {
                 const text = `<div class="pl"><div>${esc(p.label)}</div>${p.description ? `<div class="note" style="margin-top:3px">${esc(p.description)}</div>` : ""}</div>`;
                 if (p.type === "toggle") return `<div class="pref row-pref">${text}<button class="tg${settings[p.key] ? " on" : ""}" data-pref="${p.key}"></button></div>`;
                 if (p.type === "select") return `<div class="pref">${text}<select data-pref="${p.key}">${p.options.map((o) => `<option value="${esc(o.value)}"${settings[p.key] === o.value ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></div>`;
                 if (p.key === "server") return `<div class="pref"><div class="pl"><div>Servers</div></div><div data-ssv-box></div></div>`;
                 return `<div class="pref">${text}<input data-pref="${p.key}" value="${esc(settings[p.key])}" placeholder="Empty: public Nostr relays" spellcheck="false"></div><div class="note where">${whereText()}</div>`;
-            }).join("") + `<button class="btn ghost" data-a="prefsdone">Done</button>`;
+            }).join("");
             panel.querySelectorAll("select[data-pref],input[data-pref]").forEach((el) => el.addEventListener("change", () => applyPrefs({ [el.dataset.pref]: el.value })));
             panel.querySelectorAll("[data-ssv-box]").forEach(mountServers);
         } else if (v === "busy") {
@@ -41,15 +42,9 @@
               <label>Your name</label><input id="name" maxlength="24" value="${esc(settings.name)}">
               <div class="seg" style="margin-top:18px"><button data-tab="join" class="${join ? "on" : ""}">Join</button><button data-tab="create" class="${join ? "" : "on"}">Create</button></div>
               ${join ? `
-                <label>Invite</label>
-                <div class="addr"><input id="invite" placeholder="Paste the invite a friend sent you" value="${settings.hideCode ? "" : esc(S.lastInvite || "")}" spellcheck="false"${settings.hideCode ? ' class="masked"' : ""}><button class="copy" data-a="pasteinvite">Paste</button></div>
-                <button class="btn" data-a="joininvite">Join room</button>
-                <button class="linkbtn" data-a="showcode">Have a room code instead?</button>
-                <div id="codeRow"${S.codeOpen ? "" : " hidden"}>
-                  <input id="code" maxlength="24" value="${settings.hideCode ? "" : esc(S.lastCode)}"${settings.hideCode ? ' class="masked"' : ""} placeholder="e.g. ABCD-EFGH-JKMN-PQRS" spellcheck="false" style="margin-top:8px;text-transform:uppercase;letter-spacing:2px;font-weight:700">
-                  ${whereNote()}
-                  <button class="btn ghost" data-a="join">Join with code</button>
-                </div>` : `
+                <label>Code</label>
+                <div class="addr"><input id="invite" placeholder="Paste your friend's code" value="${settings.hideCode ? "" : esc(S.lastInvite || "")}" spellcheck="false"${settings.hideCode ? ' class="masked"' : ""}><button class="copy" data-a="pasteinvite">Paste</button></div>
+                <button class="btn" data-a="joininvite">Join room</button>` : `
                 <label>Who controls playback</label><select id="mode"><option value="shared">Everyone</option><option value="host">Only me (host)</option></select>
                 ${whereNote()}
                 <button class="btn" data-a="create">Create room</button>`}
@@ -65,16 +60,16 @@
                 save();
             });
             // a pasted invite joins right away; a bare token only when pasted whole, since typing a room code passes through valid tokens
-            ["invite", "code"].forEach((id) => {
+            ["invite"].forEach((id) => {
                 const el = root.getElementById(id); if (!el) return;
                 el.addEventListener("input", (e) => {
                     const bare = id === "invite" && /^insertFrom/.test(e.inputType || "");
-                    if (readInvite(el.value, bare)) useInvite(el.value);
+                    if (!asRoomCode(el.value) && readInvite(el.value, bare)) useInvite(el.value);
                 });
                 // read the invite before the field drops its line breaks, which would run the fun line into the link
                 const raw = (e, text) => {
                     const one = String(text || "").trim().replace(/\s*[\r\n]+\s*/g, " ");
-                    if (!readInvite(one, id === "invite")) return;
+                    if (!asRoomCode(one) && !readInvite(one, id === "invite")) return;
                     e.preventDefault();
                     el.value = id === "invite" ? inviteToken(one) || one : one;
                     useInvite(one);
@@ -86,7 +81,7 @@
             const enter = (e) => {
                 if (e.key !== "Enter") return;
                 const id = e.target.id;
-                panel.querySelector(id === "code" ? "[data-a=join]" : "[data-a=joininvite],[data-a=create]").click();
+                panel.querySelector("[data-a=joininvite],[data-a=create]").click();
             };
             panel.querySelectorAll("input").forEach((i) => i.addEventListener("keydown", enter));
         } else if (v === "room") {
@@ -126,7 +121,7 @@
             if (err) setHTML(err, S.conn === "error" && S.connMsg ? `<div class="banner err-box">${esc(S.connMsg)}</div>` : "");
             const w = whereText(); panel.querySelectorAll(".where").forEach((el) => { if (el.innerHTML !== w) el.innerHTML = w; });
             const busy = !!S.session || !!S.resolving;
-            panel.querySelectorAll('[data-a="create"],[data-a="join"],[data-a="joininvite"]').forEach((b) => {
+            panel.querySelectorAll('[data-a="create"],[data-a="joininvite"]').forEach((b) => {
                 if (!b.dataset.label) b.dataset.label = b.textContent;
                 const mine = busy && S.pressed === b.dataset.a;
                 b.disabled = busy;
@@ -154,7 +149,7 @@
             how = isHost() ? "The room stopped its video while you were gone. Open any title: everyone else will follow." : "The host was gone for 5 minutes, so the room stopped its video.";
         } else if (!rm || !rm.key) {
             what = `<div class="now idle">Nothing playing yet</div>`;
-            how = isHost() ? "Open any title: everyone else will follow." : "Waiting for the host to pick something…";
+            how = canControl() ? "Open any title: everyone else will follow." : "Waiting for the host to pick something…";
         } else {
             what = `<div class="now" title="${esc(rm.title)}">${esc(rm.title || "A title")}</div>`;
             const bit = (icon, tip, text = "") => `<span class="bit" title="${tip}" aria-label="${tip}">${icon}${esc(text)}</span>`;
@@ -178,14 +173,11 @@
         setHTML(root.getElementById("nowOpen"), open);
 
         const code = roomCode();
-        const invite = makeInvite(sess, code), link = INVITE_PAGE + invite;
-        // one line per room, so the text holds still between renders
-        const msg = inviteMessage(sess);
-        // a bare link, so chat apps show the page's preview card; the code for when the link doesn't open Stremio
-        const text = [msg.text, link].filter(Boolean).join(" ") + "\nOr paste this code under Watch together: " + invite + (msg.line ? "\n" + msg.line : "");
+        // only the code: pasting it under Join works wherever the room is
+        const invite = makeInvite(sess, code);
         setHTML(root.getElementById("share"), `<div class="card invite">
-            <div class="invite-acts"><button class="btn" data-copy="${esc(text)}">${copyLabel(text, "Copy invite")}</button><button class="btn danger" data-a="leave">Leave</button></div>
-            <div class="code-line"><span>Room code</span>${settings.hideCode ? `<span class="code hid" role="img" aria-label="Room code hidden" title="Hidden. Copy invite still works."><span aria-hidden="true">${decoyCode()}</span></span>` : `<span class="code">${esc(Nostr.showCode(code))}</span>`}</div></div>`);
+            <div class="invite-acts"><button class="btn" data-copy="${esc(invite)}">${copyLabel(invite, "Copy code")}</button><button class="btn danger" data-a="leave">Leave</button></div>
+            <div class="code-line"><span>Code</span>${settings.hideCode ? `<span class="code hid" role="img" aria-label="Code hidden" title="Hidden. Copy code still works."><span aria-hidden="true">${decoyCode()}</span></span>` : `<span class="code token">${esc(invite)}</span>`}</div></div>`);
 
         const mode = (S.room && S.room.mode) || "shared";
         const seg = (attr, value, opts) => `<div class="seg rule-seg">${opts.map(([k, l]) => `<button data-${attr}="${k}" class="${value === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
@@ -227,9 +219,23 @@
         render();
     }
 
+    // a 16-character room code, as an earlier version showed it: null for anything else
+    function asRoomCode(text) {
+        const code = String(text || "").trim().toUpperCase().replace(/[\s-]/g, "");
+        return Nostr.validCode(code) ? code : null;
+    }
     function useInvite(text) {
-        const inv = readInvite(text, true);
-        if (!inv) { S.conn = "error"; S.connMsg = "That's not a valid invite"; render(); return false; }
+        const room = asRoomCode(text), inv = room ? null : readInvite(text, true);
+        if (room) {
+            const nameBox = root.getElementById("name"); if (nameBox && nameBox.value.trim()) settings.name = nameBox.value.trim();
+            settings.tab = "join"; S.lastCode = room; save();
+            resolveTarget(settings.server).then((u) => {
+                if (u.err) { S.conn = "error"; S.connMsg = u.err; render(); return; }
+                startSession(u.nostr ? nostrSession(room, u.relays) : { url: u.url, label: u.label, code: room });
+            });
+            return true;
+        }
+        if (!inv) { S.conn = "error"; S.connMsg = "That's not a valid code"; render(); return false; }
         S.lastInvite = inviteToken(text) || text.trim();
         const box = root.getElementById("invite"); if (box) box.value = S.lastInvite;
         const nameEl = root.getElementById("name"); if (nameEl && nameEl.value.trim()) settings.name = nameEl.value.trim();
@@ -282,7 +288,7 @@
                 go(u);
             });
         };
-        if (/^(create|join|joininvite)$/.test(t.dataset.a || "")) S.pressed = t.dataset.a;
+        if (/^(create|joininvite)$/.test(t.dataset.a || "")) S.pressed = t.dataset.a;
         switch (t.dataset.a) {
             case "linkjoin": case "linkignore": {
                 const asked = S.linkInvite;
@@ -293,33 +299,11 @@
             }
             case "prefs": S.prefsOpen = true; lastView = ""; render(); break;
             case "prefsdone": S.prefsOpen = false; lastView = ""; render(); break;
-            case "showcode": {
-                S.codeOpen = !S.codeOpen;
-                const row = root.getElementById("codeRow"); if (row) row.hidden = !S.codeOpen;
-                if (S.codeOpen) { const c = root.getElementById("code"); if (c) c.focus(); }
-                placePanel();
-                break;
-            }
             case "joininvite": {
                 readForm();
                 const text = val("invite");
-                if (!text) { S.conn = "error"; S.connMsg = "Paste the invite a friend sent you"; render(); return; }
+                if (!text) { S.conn = "error"; S.connMsg = "Paste the code your friend sent you"; render(); return; }
                 useInvite(text);
-                break;
-            }
-            case "join": {
-                readForm();
-                const code = val("code").toUpperCase().replace(/[^A-Z0-9]/g, "");
-                if (!code) { S.conn = "error"; S.connMsg = "Enter the room code your friend sent you"; render(); return; }
-                S.lastCode = code;
-                withTarget((u) => {
-                    if (!Nostr.validCode(code)) {
-                        S.conn = "error";
-                        S.connMsg = "Room codes have 16 characters, like ABCD-EFGH-JKMN-PQRS";
-                        render(); return;
-                    }
-                    startSession(u.nostr ? nostrSession(code, u.relays) : { url: u.url, label: u.label, code });
-                });
                 break;
             }
             case "create": {
@@ -331,8 +315,8 @@
             }
             case "pasteinvite":
                 if (navigator.clipboard && navigator.clipboard.readText) {
-                    navigator.clipboard.readText().then((x) => useInvite(x), () => toast("Couldn't read the clipboard: paste with Ctrl+V into the Invite field", true));
-                } else toast("Paste with Ctrl+V into the Invite field", true);
+                    navigator.clipboard.readText().then((x) => useInvite(x), () => toast("Couldn't read the clipboard: paste with Ctrl+V into the Code field", true));
+                } else toast("Paste with Ctrl+V into the Code field", true);
                 break;
             case "leave": leave(false); break;
             case "go": send({ t: "go" }); break;

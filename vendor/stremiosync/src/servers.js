@@ -2,7 +2,7 @@
     // replaces Stremio Enhanced's plain Server field, which can't hold passwords
     function serversHTML() {
         const rows = [{ addr: "", title: "Public Nostr relays", sub: "End-to-end encrypted, nothing to set up" }].concat(settings.servers.map((x) => ({ addr: x.addr })));
-        return `<div class="ssv-note">Pick where new rooms go. Invites open their room wherever it is. A server that needs a password asks for it here, once. It's kept for that server and never sent: the plugin proves it.</div>` + rows.map((r) => {
+        return `<div class="ssv-note">Where new rooms go. A server password is asked once and never sent.</div>` + rows.map((r) => {
             const on = (settings.server || "") === r.addr;
             // a server can be picked once it's known to work: open, or with a password it accepted
             let sub = esc(r.sub || ""), bad = false, pass = "", why = "", checking = false;
