@@ -26,6 +26,8 @@ OCRemio uses Trakt but is not endorsed or certified by Trakt.
 
 Watch with friends in sync. Click **Watch together**, create a room, click **Copy code** and send it to your friend, who pastes it under **Join**. Play, pause and seek then stay in step, and when someone picks a title, everyone's app opens it. Only the host's picks count if the host keeps control.
 
+<img src="./images/screenshots/watch-together.jpg" width="640" alt="Watch Together open in OCRemio, with the Copy code button and two people in the room">
+
 - Everyone needs OCRemio and plays from their own add-ons. Stream links and debrid keys are never sent.
 - Rooms go through public [Nostr](https://nostr.com) relays, encrypted with the room code. The relays can see your IP address. You can use your own server instead.
 - Anyone with the code can join, and names aren't verified. People in the room can open titles and start playback in your app, so only join people you trust.
