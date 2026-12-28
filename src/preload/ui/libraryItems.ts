@@ -6,6 +6,9 @@ export interface LibraryItem {
     type: string;
     removed: boolean;
     temp: boolean;
+    poster?: string | null;
+    // set when the title is its only video, like a movie
+    behaviorHints?: { defaultVideoId?: string | null };
     // ISO dates: added, last changed
     _ctime?: string | null;
     _mtime?: string;
