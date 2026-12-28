@@ -9,6 +9,7 @@ import { systemTool } from '../utils/systemTool';
 import { app, ipcMain, BrowserWindow, dialog, shell } from 'electron';
 import { VALID_EXTERNAL_PLAYERS, type ExternalPlayer } from '../interfaces/ExternalPlayerTypes';
 import { cleanPlaylist, isOpenableUrl, localProgramPath, mediaUrl } from '../utils/launchSecurity';
+import DownloadLibrary from '../utils/DownloadLibrary';
 
 const logger = getLogger("ExternalPlayerController");
 
@@ -486,7 +487,7 @@ export const externalPlayerController = {
                 }
 
                 const launchPlayer = player as LaunchablePlayer;
-                const streamUrl = mediaUrl(rawStreamUrl);
+                const streamUrl = mediaUrl(DownloadLibrary.localUrl(rawStreamUrl) ?? rawStreamUrl);
                 if (!streamUrl) {
                     logger.error('Refused a stream address that is not a video link.');
                     return { success: false, error: 'This stream can\'t be opened in an external player.' };

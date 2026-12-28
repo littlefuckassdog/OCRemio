@@ -14,6 +14,7 @@ if (process.platform === 'linux') app.commandLine.appendSwitch('gtk-version', '3
 import { BrowserWindow, ipcMain, Menu, MenuItemConstructorOptions } from "electron";
 import StreamingServer from "./utils/StreamingServer";
 import { openSetupWindow, SetupWindow } from "./core/setupWindow";
+import { watchForOffline } from "./core/offlineWindow";
 import Helpers from "./utils/Helpers";
 import StremioService from "./utils/StremioService";
 import { WindowStateManager } from "./utils/WindowState";
@@ -219,6 +220,7 @@ function createWindow() {
     mpvPlayerController.attachWindow(mainWindow);
     subtitleProxyController.installWebRequestHook(mainWindow.webContents.session);
     mainWindow.setMenu(null);
+    watchForOffline(mainWindow);
     mainWindow.loadURL(URLS.STREMIO_WEB);
 
     if (transparencyEnabled) {
@@ -450,6 +452,7 @@ app.on("before-quit", (event) => {
         return;
     }
     trayController.markQuitting();
+    downloadController.stop(); // before the streaming server is gone
     trayController.destroy();
     mpvPlayerController.destroy();
     gamepadController.destroy();
