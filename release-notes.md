@@ -1,11 +1,11 @@
-A security update. If you have 1.0.2, please install this one.
+Watch together: play in step with friends, with their own add-ons.
 
-**Changed**
+**New**
 
-- External players, links and downloads are checked more strictly.
-- If you set a player path by hand, OCRemio asks you once to approve it. The path has to be a program on this computer, not on a network share.
+- **Watch Together:** click the two-people button, create a room, click **Copy code** and send it to your friend, who pastes it under Join. With playback control on Everyone, whoever picks a title brings everyone along. Everyone needs OCRemio 1.0.4.
+- The sidebar no longer jumps when you switch pages.
 
-To update, download a file below and run it.
+It's [StremioSync](https://github.com/t6fb3m59/stremiosync-plugin) by LogicalKarma (AGPL), built in. Rooms go through public Nostr relays, which can see your IP address. Only join people you trust: they can open titles and start playback in your app.
 
 **Before you start**
 
@@ -15,8 +15,8 @@ To update, download a file below and run it.
 
 **Downloads (Windows x64)**
 
-- `OCRemio-1.0.3-win-x64-Setup.exe`: installer
-- `OCRemio-1.0.3-win-x64-Portable.exe`: runs without installing
+- `OCRemio-1.0.4-win-x64-Setup.exe`: installer
+- `OCRemio-1.0.4-win-x64-Portable.exe`: runs without installing
 
 The downloads contain mpv, which is under the GPL, and other third-party parts. See [THIRD-PARTY-NOTICES.md](https://github.com/littlefuckassdog/OCRemio/blob/main/THIRD-PARTY-NOTICES.md) and the `libmpv-source.txt` file next to the app.
 
