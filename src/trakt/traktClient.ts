@@ -49,7 +49,7 @@ const REFRESH_EARLY_MS = 60 * 60 * 1000;
 const MAX_WAIT_MS = 60_000;
 const MAX_TRIES = 4;
 
-const EXPIRED = "Your Trakt sign-in has expired. Connect again in Settings > Player.";
+const EXPIRED = "Your Trakt sign-in has expired. Connect again in Settings > Features.";
 const NETWORK = "Couldn't reach Trakt. Check your internet connection and try again.";
 
 export function wait(ms: number, signal?: AbortSignal): Promise<void> {
@@ -210,7 +210,7 @@ export class TraktClient {
                 throw new TraktError("network", `Trakt is having problems right now (error ${reply.status}). Try again later.`);
             }
             if (reply.status === 420) throw new TraktError("list_full", "Your Trakt watchlist is full.");
-            if (reply.status === 403) throw new TraktError("bad_client_id", "Trakt didn't accept your Client ID. Check it in Settings > Player.");
+            if (reply.status === 403) throw new TraktError("bad_client_id", "Trakt didn't accept your Client ID. Check it in Settings > Features.");
             if (reply.status === 423) throw new TraktError("failed", "Your Trakt account is locked. Contact Trakt support.");
             throw new TraktError("failed", `Trakt answered with an error (${reply.status}).`);
         }
@@ -227,7 +227,7 @@ export class TraktClient {
     // --- sign-in ---
 
     private async accessToken(): Promise<string> {
-        if (!this.account.tokens) throw new TraktError("not_connected", "Connect your Trakt account in Settings > Player first.");
+        if (!this.account.tokens) throw new TraktError("not_connected", "Connect your Trakt account in Settings > Features first.");
         if (this.account.tokens.expiresAt - REFRESH_EARLY_MS < Date.now()) {
             try {
                 await this.renew();

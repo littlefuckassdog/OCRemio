@@ -36,6 +36,7 @@ import { setupRemoveFinished } from "./ui/player/removeFinished";
 import { setupTraktImport } from "./ui/trakt/importButton";
 import { setupHistoryPage } from "./ui/trakt/historyPage";
 import { setupUpdateNotice } from "./ui/updateNotice";
+import { setupHoverCards } from "./ui/hoverCards/hoverCards";
 import { setupHideToTray, setupSwitchAria } from "./ui/hideToTray";
 import { setupShaderControls, setShaderControlsState } from "./ui/player/shaderControls";
 import { setupStatsOverlay } from "./ui/player/statsOverlay";
@@ -155,6 +156,7 @@ window.addEventListener("load", () => {
     setupTraktImport();
     setupHistoryPage();
     setupUpdateNotice();
+    setupHoverCards();
     // kids lock was removed, drop what it left behind
     for (const key of ["enhanced_kids_profiles", "enhanced_kids_ratings", "enhanced_kids_active_last"]) localStorage.removeItem(key);
     setupHideToTray();

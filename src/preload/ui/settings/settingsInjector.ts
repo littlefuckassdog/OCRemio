@@ -10,7 +10,7 @@ import ExtractMetaData from "../../../utils/ExtractMetaData";
 import { getDefaultThemeTemplate } from "../../../components/default-theme/defaultTheme";
 import { getAboutCategoryTemplate } from "../../../components/about-category/aboutCategory";
 import { STORAGE_KEYS, SELECTORS, FILE_EXTENSIONS, IPC_CHANNELS } from "../../../constants";
-import { getThemeIcon, getPluginIcon, getMarketplaceIcon, getPlayerIcon, getControllerIcon, getAboutIcon, getUpdateIcon } from "../../../utils/icons";
+import { getThemeIcon, getPluginIcon, getMarketplaceIcon, getPlayerIcon, getControllerIcon, getFeaturesIcon, getAboutIcon, getUpdateIcon } from "../../../utils/icons";
 import { getTransparencyStatus } from "../titleBar";
 import {
     setupDiscordRpcToggle,
@@ -71,6 +71,7 @@ export function checkSettings() {
     logger.info("Adding 'Enhanced' sections...");
     settingsBuilder.addSection("enhanced", "OCRemio");
     settingsBuilder.addNavGroup("OCRemio", [
+        { id: "features", label: "Features", icon: getFeaturesIcon(), summary: "Hover cards, Watch Together, library and Trakt" },
         { id: "themes", label: "Themes", icon: getThemeIcon(), summary: "Customize the look and feel" },
         { id: "plugins", label: "Plugins", icon: getPluginIcon(), summary: "Manage installed plugins" },
         { id: "marketplace", label: "Marketplace", icon: getMarketplaceIcon(), summary: "Browse community themes and plugins" },
@@ -79,6 +80,7 @@ export function checkSettings() {
         { id: "updates", label: "Client Updates", icon: getUpdateIcon(), summary: "Which version this is" },
         { id: "about", label: "About", icon: getAboutIcon(), summary: "Version and app preferences" },
     ]);
+    settingsBuilder.addCategory("OCRemio Features", "enhanced", getFeaturesIcon(), "features");
     settingsBuilder.addCategory("Themes", "enhanced", getThemeIcon(), "themes");
     settingsBuilder.addCategory("Plugins", "enhanced", getPluginIcon(), "plugins");
     settingsBuilder.addCategory("Community Marketplace", "enhanced", getMarketplaceIcon(), "marketplace");

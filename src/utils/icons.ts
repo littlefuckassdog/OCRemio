@@ -17,6 +17,11 @@ export function getMarketplaceIcon(): string {
         <path d="${ICONS.MARKETPLACE}" style="fill: currentcolor;"></path></g></svg>`;
 }
 
+export function getFeaturesIcon(): string {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
+        <path d="${ICONS.FEATURES}" style="fill: currentcolor;"></path></svg>`;
+}
+
 export function getPlayerIcon(): string {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="icon">
         <g><path fill="none" d="M0 0h24v24H0z"></path>

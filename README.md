@@ -32,9 +32,19 @@ Watch with friends in sync. Click **Watch together**, create a room, click **Cop
 - Rooms go through public [Nostr](https://nostr.com) relays, encrypted with the room code. The relays can see your IP address. You can use your own server instead.
 - Anyone with the code can join, and names aren't verified. People in the room can open titles and start playback in your app, so only join people you trust.
 - It works with the built-in player, not with external players.
-- To turn it off, go to Settings > OCRemio > Player > Watch Together.
+- To turn it off, go to Settings > OCRemio > Features > Watch Together.
 
 It's [StremioSync](https://github.com/t6fb3m59/stremiosync-plugin) by LogicalKarma, built in with a few [changes](vendor/stremiosync/OCREMIO-CHANGES.md).
+
+### Hover cards
+
+Rest the mouse on a movie or show for two seconds and a card opens over it, with the trailer, a description and buttons to play it, add it to your library or see more.
+
+- Trailers start muted. Click the speaker to hear one at 15% volume.
+- Titles without a trailer that can play here show a picture instead.
+- The volume, the wait and turning the cards or trailers off are under Settings > OCRemio > Features.
+
+Trailers come from YouTube, which can see your IP address and may show ads.
 
 ### Watch history
 
@@ -54,7 +64,7 @@ If you use your library as a watchlist, finished movies no longer pile up in it.
 
 - Series are never removed.
 - It works with the built-in player and with external players.
-- It's on by default. The switch is Settings > OCRemio > Player > Remove Finished Movies.
+- It's on by default. The switch is Settings > OCRemio > Features > Remove Finished Movies.
 
 ### Import to Trakt
 
@@ -68,7 +78,7 @@ The history and the import use a Trakt app of your own. It's free, you don't nee
 2. Create a new app. The name can be anything. Leave it as a Development app, and don't request a client secret.
 3. As the redirect URI, enter exactly `urn:ietf:wg:oauth:2.0:oob`
 4. Copy the app's **Client ID**.
-5. In OCRemio, go to Settings > OCRemio > Player > Trakt Account, paste the Client ID and click **Connect**.
+5. In OCRemio, go to Settings > OCRemio > Features > Trakt Account, paste the Client ID and click **Connect**.
 6. Click **Open Trakt** and enter the code that OCRemio shows.
 
 Your sign-in is encrypted with your system's own key storage and kept away from plugins and themes. To sign out, click **Disconnect** in the same place.
