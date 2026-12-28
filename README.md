@@ -4,7 +4,7 @@
 
 # OCRemio
 
-Normal Stremio with intro and credit skip, a Trakt watch history and a library that cleans up after itself.
+Normal Stremio with offline downloads, trailers when you hover over a poster, intro and credit skip, and a Trakt watch history.
 
 [![License](https://img.shields.io/badge/license-MIT-7B5BF5?style=flat-square)](LICENSE.md)
 
@@ -40,6 +40,8 @@ It's [StremioSync](https://github.com/t6fb3m59/stremiosync-plugin) by LogicalKar
 
 Rest the mouse on a movie or show for two seconds and a card opens over it, with the trailer, a description and buttons to play it, add it to your library or see more.
 
+<img src="./images/screenshots/hover-card.jpg" width="640" alt="A card open over a poster, with the trailer playing, a description and buttons to play it, add it to the library or see more">
+
 - Trailers start muted. Click the speaker to hear them at 15% volume, and they stay on until you mute them again.
 - Titles without a trailer that can play here show a picture instead.
 - The volume, the wait and turning the cards or trailers off are under Settings > OCRemio > Features.
@@ -49,6 +51,8 @@ Trailers come from YouTube, which can see your IP address and may show ads.
 ### Choose Random
 
 Can't decide? **Choose Random** on the Library page opens a case with the posters of your library. They roll past, and the one it stops on is what you watch. Pick movies, shows or both before you open it.
+
+<img src="./images/screenshots/choose-random.webp" width="640" alt="Posters rolling past in Choose Random until one is picked">
 
 ### Watch history
 
@@ -64,10 +68,15 @@ It needs a Trakt account, see [Set up Trakt](#set-up-trakt).
 
 A download button next to play saves a movie or episode from your debrid service. The Downloads button at the bottom left shows what's running, with pause and continue, and everything you saved.
 
+<img src="./images/screenshots/downloads.jpg" width="640" alt="The Downloads page, with one movie downloading and the saved ones below it">
+
 - Only sources from a debrid service can be downloaded. Torrents don't get the button.
+- You can follow a download from the movie's own page too, and pause or cancel it there.
 - Files go to an OCRemio folder in your Videos folder. You can pick another one on the Downloads page.
 - A download that gets interrupted continues where it stopped, also after a restart.
 - Without internet, OCRemio opens and plays your downloads as long as you've used it online before. If Stremio's page can't be opened at all, you get a list of your downloads that opens them in your computer's video player.
+
+<img src="./images/screenshots/download-button.jpg" width="640" alt="A movie page with download buttons next to play, and the first source at 21%">
 
 ### Auto remove from library when a movie is finished
 
@@ -145,7 +154,7 @@ Torrents you stream are saved on your disk while you watch. Under Settings > Pla
 
 | Platform | Download |
 | --- | --- |
-| **Windows** (x64) | [Installer](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.4/OCRemio-1.0.4-win-x64-Setup.exe) · [Portable](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.4/OCRemio-1.0.4-win-x64-Portable.exe) |
+| **Windows** (x64) | [Installer](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.5/OCRemio-1.0.5-win-x64-Setup.exe) · [Portable](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.5/OCRemio-1.0.5-win-x64-Portable.exe) |
 
 The portable version runs without installing, but it keeps its settings and sign-in in the same folder as the installed one. For macOS, Linux or Windows on ARM, [build it yourself](#build). OCRemio has only been tested on Windows x64.
 
@@ -155,7 +164,11 @@ On first launch the app downloads the streaming server, and FFmpeg if you don't 
 
 ### Updating
 
-When a new version is out, a notice at the top right of the home page opens its release page. The app checks GitHub for this, but it never downloads or installs an update itself. Install the new version over the old one, and you stay signed in and keep your settings. [UPDATING.md](UPDATING.md) explains how to bring in new versions of the original.
+When a new version is out, a notice at the top right of the home page opens its release page. The app checks GitHub for this, but it never downloads or installs an update itself. Install the new version over the old one, and you stay signed in and keep your settings.
+
+<img src="./images/screenshots/new-version.jpg" width="640" alt="The home page with a New version 1.0.5 notice at the top right">
+
+[UPDATING.md](UPDATING.md) explains how to bring in new versions of the original.
 
 ### Uninstalling
 
@@ -213,7 +226,7 @@ Skip times by [IntroDB](https://introdb.app), [TheIntroDB](https://theintrodb.or
 
 Watch history by [Trakt](https://trakt.tv).
 
-Player screenshots show [Sintel](https://durian.blender.org), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Player screenshots show [Sintel](https://durian.blender.org), © Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The hover card, download and update screenshots show [Blender's open movies](https://studio.blender.org/films/), © Blender Foundation, [Creative Commons Attribution](https://studio.blender.org/remixing/).
 
 ## License
 
