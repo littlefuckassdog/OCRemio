@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- **Watch Together:** watch with friends in sync. Create a room, send the code, and whoever picks a title brings everyone along.
+- The sidebar no longer jumps when you switch pages.
+
 ## 1.0.3
 
 A security update. Everyone on 1.0.2 should install it.
