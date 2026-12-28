@@ -132,7 +132,7 @@ On first launch the app downloads the streaming server, and FFmpeg if you don't 
 
 ### Updating
 
-OCRemio never updates itself. Install a newer build over the old one, and you stay signed in and keep your settings. [UPDATING.md](UPDATING.md) explains how to bring in new versions of the original.
+When a new version is out, a notice at the top right of the home page opens its release page. The app checks GitHub for this, but it never downloads or installs an update itself. Install the new version over the old one, and you stay signed in and keep your settings. [UPDATING.md](UPDATING.md) explains how to bring in new versions of the original.
 
 ### Uninstalling
 

@@ -29,6 +29,7 @@ import { setupServiceController, terminateStremioServiceIfEnabled } from "./cont
 import { downloadController } from "./controllers/downloadController";
 import { streamCacheController } from "./controllers/streamCacheController";
 import { traktController } from "./controllers/traktController";
+import { updateController } from "./controllers/updateController";
 import { trayController, resolveAppIconPath } from "./controllers/trayController";
 import { gamepadController } from "./controllers/gamepadController";
 import { subtitleProxyController } from "./controllers/subtitleProxyController";
@@ -378,6 +379,7 @@ app.on("ready", async () => {
     downloadController.initIPC();
     streamCacheController.initIPC();
     traktController.initIPC(userDataPath);
+    updateController.initIPC();
     gamepadController.initIPC(() => mainWindow);
 
     // the portable version runs from a temp folder that's gone afterwards, links have to

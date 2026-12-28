@@ -4,7 +4,8 @@ import { getLogger } from "../utils/logger";
 
 // This is a personal build. The original's update check and downloader were taken out on
 // purpose: they point at the original project's releases, which would replace this app.
-// New versions come in through git, see UPDATING.md.
+// Our own releases are only announced, see controllers/updateController.ts. The original's
+// versions come in through git, see UPDATING.md.
 class Updater {
     private static logger = getLogger("Updater");
     private static versionCache: string | null = null;

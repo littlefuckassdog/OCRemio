@@ -146,6 +146,8 @@ export const IPC_CHANNELS = {
     DOWNLOAD_PROGRESS: 'download-progress',
     GET_STREAM_CACHE_SIZE: 'get-stream-cache-size',
     CLEAR_STREAM_CACHE: 'clear-stream-cache',
+    UPDATE_GET: 'update-get',
+    UPDATE_OPEN: 'update-open',
     TRAKT_GET_STATUS: 'trakt-get-status',
     TRAKT_STATUS_CHANGED: 'trakt-status-changed',
     TRAKT_SET_CLIENT_ID: 'trakt-set-client-id',
@@ -181,6 +183,8 @@ export const URLS = {
     STREMIO_SERVICE_DOWNLOAD_PAGE: "https://www.stremio.com/download-service",
     // local streaming server (Stremio Service or our server.js), same port everywhere
     STREAMING_SERVER: 'http://127.0.0.1:11470',
+    RELEASES_API: 'https://api.github.com/repos/littlefuckassdog/OCRemio/releases/latest',
+    RELEASE_PAGE: 'https://github.com/littlefuckassdog/OCRemio/releases/tag/',
     TRAKT_API: 'https://api.trakt.tv',
     TRAKT_AUTH: 'https://auth.trakt.tv',
     TRAKT_NEW_APP: 'https://developer.trakt.tv/apps',
