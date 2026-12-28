@@ -3,7 +3,7 @@
 import { getLogger } from "../../../utils/logger";
 import { isInLibrary, readLibrary } from "../libraryItems";
 import { CardInfo, PosterLink, cardWidth, detailHash, parsePosterLink, placeCard } from "./cardData";
-import { getHoverDelay, getTrailerVolume, isHoverCardsEnabled, isHoverTrailersEnabled, isTrailerMuted } from "./cardSettings";
+import { getHoverDelay, getTrailerVolume, isHoverCardsEnabled, isHoverTrailersEnabled, isTrailerMuted, setTrailerMuted } from "./cardSettings";
 import { CARD_ID, CARD_STYLES, ICONS } from "./cardStyles";
 import { loadTitle, setInLibrary } from "./titleInfo";
 import { Trailer, playTrailer } from "./trailer";
@@ -133,6 +133,8 @@ function addTrailer(media: HTMLElement, info: CardInfo): Trailer {
     };
     const sound = iconButton("ohc-sound", "", "", () => {
         muted = !muted;
+        // stays that way for the next trailers, same switch as in the settings
+        setTrailerMuted(muted);
         trailer.setSound(muted, getTrailerVolume());
         renderSound();
     });

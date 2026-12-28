@@ -32,8 +32,8 @@ const HOVER_CARDS: ToggleGroup = {
         },
         {
             id: "hovertrailersmutedToggle",
-            label: "Start Trailers Muted",
-            description: "Trailers start without sound. Click the speaker on the card to hear one.",
+            label: "Mute Trailers",
+            description: "Play trailers without sound. The speaker on a card changes this too, and it stays that way until you change it again.",
             get: isTrailerMuted,
             set: setTrailerMuted,
         },

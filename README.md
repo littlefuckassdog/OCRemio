@@ -40,7 +40,7 @@ It's [StremioSync](https://github.com/t6fb3m59/stremiosync-plugin) by LogicalKar
 
 Rest the mouse on a movie or show for two seconds and a card opens over it, with the trailer, a description and buttons to play it, add it to your library or see more.
 
-- Trailers start muted. Click the speaker to hear one at 15% volume.
+- Trailers start muted. Click the speaker to hear them at 15% volume, and they stay on until you mute them again.
 - Titles without a trailer that can play here show a picture instead.
 - The volume, the wait and turning the cards or trailers off are under Settings > OCRemio > Features.
 
