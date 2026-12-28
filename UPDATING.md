@@ -17,6 +17,7 @@ If git reports conflicts, open the files it names, keep both sides where they be
 - `package.json`, `build/installer.nsh`, `src/utils/migrateDataFolder.ts`, `src/core/Properties.ts`:
   keep the "OCRemio" / `ocremio` names and `"publish": null`. They stop the
   original's installer from replacing this app.
+- `package.json`: keep `"author": "OCR"`. Windows shows it as the company.
 - `src/core/Updater.ts`, `src/preload/ui/settings/updatesSettings.ts`: keep our short versions.
   The original's download its own releases.
 

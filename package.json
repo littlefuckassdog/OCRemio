@@ -23,8 +23,9 @@
     "flathub:prepare": "node ./scripts/prepare-flathub-pr.js"
   },
   "repository": "https://github.com/littlefuckassdog/OCRemio.git",
-  "author": "tr33k",
+  "author": "OCR",
   "contributors": [
+    "tr33k (stremio-premium, https://github.com/tr33k)",
     "REVENGE977 (original developer, https://github.com/REVENGE977)"
   ],
   "license": "MIT",
@@ -62,6 +63,7 @@
   "build": {
     "appId": "local.ocremio",
     "productName": "OCRemio",
+    "copyright": "Copyright © 2026 tr33k",
     "asar": true,
     "toolsets": {
       "appimage": "1.0.3"
