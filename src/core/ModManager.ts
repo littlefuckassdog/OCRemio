@@ -13,6 +13,8 @@ class ModManager {
     private static logger = getLogger("ModManager");
 
     public static getPluginContent(pluginName: string): string | null {
+        // the name can come from the page: only files that are in the plugins folder
+        if (!pluginName.endsWith(FILE_EXTENSIONS.PLUGIN) || !this.getInstalledPlugins().includes(pluginName)) return null;
         const pluginPath = join(Properties.pluginsPath, pluginName);
         if (!existsSync(pluginPath)) return null;
         return readFileSync(pluginPath, "utf-8");

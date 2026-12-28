@@ -7,6 +7,7 @@ import { pipeline } from "stream/promises";
 import { getLogger } from "../utils/logger";
 import { IPC_CHANNELS } from "../constants";
 import DownloadLibrary, { DownloadMeta } from "../utils/DownloadLibrary";
+import { MEDIA_FILE_EXT } from "../utils/launchSecurity";
 
 const logger = getLogger("DownloadController");
 
@@ -161,6 +162,11 @@ function extensionFromResponse(res: Response, url: string): string {
 }
 
 
+// the file name comes from the server or the page: never save something that could be run
+function mediaExtension(ext: string): string {
+    return MEDIA_FILE_EXT.test(ext) ? ext : ".mp4";
+}
+
 const ACTIVE: DownloadState[] = ["queued", "preparing", "progressing"];
 
 function queueFile(): string {
@@ -188,6 +194,8 @@ function restore(): void {
         logger.error(`Could not read the download queue: ${err}`);
     }
     saved.forEach(job => {
+        // queued by an older version: pick the file name again if it isn't a video or subtitle
+        if (job.target && !MEDIA_FILE_EXT.test(job.target)) job.target = null;
         const part = job.target ? `${job.target}.part` : null;
         jobs.set(job.id, {
             ...job,
@@ -303,7 +311,7 @@ async function run(job: DownloadJob): Promise<void> {
         if (!job.url) {
             const { url, ext } = await resolveSource(job, controller.signal);
             job.url = url;
-            if (ext) job.target = resolveTarget(`${job.relativePath}${ext}`, job.folder);
+            if (ext) job.target = `${resolveTarget(job.relativePath, job.folder)}${mediaExtension(ext)}`;
             persist();
         }
 
@@ -319,7 +327,7 @@ async function run(job: DownloadJob): Promise<void> {
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
         if (!job.target) {
-            target = `${target}${extensionFromResponse(res, job.url)}`;
+            target = `${target}${mediaExtension(extensionFromResponse(res, job.url))}`;
             partPath = `${target}.part`;
             job.target = target;
             persist();

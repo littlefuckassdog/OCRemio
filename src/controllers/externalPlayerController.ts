@@ -1,13 +1,14 @@
 import * as net from 'net';
 import * as crypto from 'crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'fs';
-import { basename, join } from 'path';
+import { basename, delimiter, isAbsolute, join } from 'path';
 import { execFile, spawn } from 'child_process';
 import { getLogger } from '../utils/logger';
 import { IPC_CHANNELS } from '../constants';
 import { systemTool } from '../utils/systemTool';
-import { app, ipcMain, BrowserWindow, shell } from 'electron';
+import { app, ipcMain, BrowserWindow, dialog, shell } from 'electron';
 import { VALID_EXTERNAL_PLAYERS, type ExternalPlayer } from '../interfaces/ExternalPlayerTypes';
+import { cleanPlaylist, isOpenableUrl, localProgramPath, mediaUrl } from '../utils/launchSecurity';
 
 const logger = getLogger("ExternalPlayerController");
 
@@ -18,7 +19,8 @@ function mpvSocketPath(): string {
 // only this computer. VLC would listen on the whole network, and Windows would ask about it
 const VLC_HTTP_HOST = '127.0.0.1';
 const VLC_HTTP_PORT = 9090;
-const VLC_HTTP_PASSWORD = 'stremio';
+// new for every launch: whoever knows it can make VLC write files, so the page never learns it
+let vlcHttpPassword = '';
 
 type LaunchablePlayer = Exclude<ExternalPlayer, 'disabled'>;
 
@@ -97,8 +99,8 @@ export function openExternalUrlOrPlaylist(rawUrl: string): void {
     if (rawUrl.startsWith(M3U_DATA_URI_PREFIX)) {
         try {
             const encoded = rawUrl.slice(M3U_DATA_URI_PREFIX.length);
-            const playlist = Buffer.from(encoded, 'base64').toString('utf8');
-            if (!playlist.trimStart().startsWith('#EXTM3U')) {
+            const playlist = cleanPlaylist(Buffer.from(encoded, 'base64').toString('utf8'));
+            if (!playlist) {
                 logger.warn('Rejected invalid M3U data URI playlist.');
                 return;
             }
@@ -115,6 +117,11 @@ export function openExternalUrlOrPlaylist(rawUrl: string): void {
         return;
     }
 
+    if (!isOpenableUrl(rawUrl)) {
+        logger.warn('Refused to open something that is not a web link.');
+        return;
+    }
+
     shell.openExternal(rawUrl).catch((err) => {
         logger.warn(`Failed to open external URL '${rawUrl}': ${err}`);
     });
@@ -123,6 +130,74 @@ export function openExternalUrlOrPlaylist(rawUrl: string): void {
 function findPlayerPath(player: LaunchablePlayer): string | null {
     const paths = PLAYER_PATHS[process.platform]?.[player] ?? [];
     return paths.find(p => existsSync(p)) ?? null;
+}
+
+// Player programs the person has said yes to, kept where the page can't write
+function approvedPlayersFile(): string {
+    return join(app.getPath('userData'), 'approved-players.json');
+}
+
+function approvedPlayers(): string[] {
+    try {
+        const list: unknown = JSON.parse(readFileSync(approvedPlayersFile(), 'utf8'));
+        return Array.isArray(list) ? list.filter((p): p is string => typeof p === 'string') : [];
+    } catch {
+        return [];
+    }
+}
+
+// after a no, that player isn't asked about again until the app restarts
+const refusedPlayers = new Set<LaunchablePlayer>();
+let asking = false;
+
+// a name typed without a folder, like "mpv": where the system would have found it
+function findOnPath(name: string): string | null {
+    if (/[\\/:]/.test(name)) return null;
+    const file = process.platform === 'win32' && !/\.exe$/i.test(name) ? `${name}.exe` : name;
+    const dirs = (process.env.PATH ?? '').split(delimiter).filter(dir => isAbsolute(dir));
+    return dirs.map(dir => join(dir, file)).find(path => existsSync(path)) ?? null;
+}
+
+// The page can name any program, so one outside the usual install places needs a yes in a
+// native dialog, which the page can't answer. Returns the program to run, or why not
+async function allowedPlayer(player: LaunchablePlayer, customPath: unknown): Promise<{ path: string } | { error: string }> {
+    const path = localProgramPath(typeof customPath === 'string' ? findOnPath(customPath) ?? customPath : null);
+    if (!path) return { error: 'That player path can\'t be used. In Settings, give the full path to the program on this computer.' };
+    if (PLAYER_PATHS[process.platform]?.[player]?.includes(path)) return { path };
+
+    const key = `${player}\n${path}`;
+    if (approvedPlayers().includes(key)) return { path };
+    if (asking) return { error: 'Answer the question about your player first.' };
+    const refused = { error: 'That player wasn\'t approved. Restart OCRemio to be asked again.' };
+    if (refusedPlayers.has(player)) return refused;
+
+    asking = true;
+    try {
+        const options = {
+            type: 'warning' as const,
+            title: 'External player',
+            message: `Use this program as your ${player === 'potplayer' ? 'PotPlayer' : player.toUpperCase()} player?`,
+            detail: `${path}\n\nOCRemio asks once for each player you set. Choose Cancel if you didn't set this path in Settings.`,
+            buttons: ['Cancel', 'Use it'],
+            defaultId: 0,
+            cancelId: 0,
+            noLink: true,
+        };
+        const win = BrowserWindow.getAllWindows()[0];
+        const { response } = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
+        if (response !== 1) {
+            refusedPlayers.add(player);
+            return refused;
+        }
+        try {
+            writeFileSync(approvedPlayersFile(), JSON.stringify([...approvedPlayers(), key], null, 2));
+        } catch (err) {
+            logger.warn(`Could not remember the chosen player: ${err}`);
+        }
+        return { path };
+    } finally {
+        asking = false;
+    }
 }
 
 function getWatchLaterDir(): string {
@@ -338,7 +413,7 @@ async function getMpvStatus(): Promise<PlayerStatus | null> {
 
 async function getVlcStatus(): Promise<PlayerStatus | null> {
     try {
-        const auth = Buffer.from(`:${VLC_HTTP_PASSWORD}`).toString('base64');
+        const auth = Buffer.from(`:${vlcHttpPassword}`).toString('base64');
         const res = await fetch(`http://${VLC_HTTP_HOST}:${VLC_HTTP_PORT}/requests/status.json`, {
             headers: { Authorization: `Basic ${auth}` }
         });
@@ -397,10 +472,10 @@ export const externalPlayerController = {
     initIPC: () => {
         ipcMain.handle(
             IPC_CHANNELS.LAUNCH_EXTERNAL_PLAYER,
-            (
+            async (
                 _,
                 player: string,
-                streamUrl: string,
+                rawStreamUrl: string,
                 customPath?: string,
                 subtitles?: { url: string; lang: string }[],
                 startTime?: number
@@ -411,7 +486,21 @@ export const externalPlayerController = {
                 }
 
                 const launchPlayer = player as LaunchablePlayer;
-                const rawPlayerPath = customPath || findPlayerPath(launchPlayer);
+                const streamUrl = mediaUrl(rawStreamUrl);
+                if (!streamUrl) {
+                    logger.error('Refused a stream address that is not a video link.');
+                    return { success: false, error: 'This stream can\'t be opened in an external player.' };
+                }
+                let chosenPath: string | null = null;
+                if (customPath) {
+                    const chosen = await allowedPlayer(launchPlayer, customPath);
+                    if ('error' in chosen) return { success: false, error: chosen.error };
+                    chosenPath = chosen.path;
+                }
+                const safeSubtitles = (Array.isArray(subtitles) ? subtitles : [])
+                    .map(sub => mediaUrl(sub?.url))
+                    .filter((url): url is string => url !== null);
+                const rawPlayerPath = chosenPath ?? findPlayerPath(launchPlayer);
                 const playerPath = rawPlayerPath ? resolveExecutablePath(rawPlayerPath) : null;
                 if (!playerPath) {
                     logger.error(`${player} not found at any known path.`);
@@ -448,26 +537,23 @@ export const externalPlayerController = {
                     if (resumeSec > 0) {
                         args.push(`--start=${resumeSec}`);
                     }
-                    if (subtitles && subtitles.length > 0) {
-                        for (const sub of subtitles) {
-                            args.push(`--sub-file=${sub.url}`);
-                        }
+                    for (const url of safeSubtitles) {
+                        args.push(`--sub-file=${url}`);
                     }
                 } else if (launchPlayer === 'vlc') {
+                    vlcHttpPassword = crypto.randomBytes(16).toString('hex');
                     args = [
                         streamUrl,
                         '--extraintf=http',
-                        `--http-password=${VLC_HTTP_PASSWORD}`,
+                        `--http-password=${vlcHttpPassword}`,
                         `--http-host=${VLC_HTTP_HOST}`,
                         `--http-port=${VLC_HTTP_PORT}`,
                     ];
                     if (resumeSec > 0) {
                         args.push(`--start-time=${resumeSec}`);
                     }
-                    if (subtitles && subtitles.length > 0) {
-                        for (const sub of subtitles) {
-                            args.push(`--sub-file=${sub.url}`);
-                        }
+                    for (const url of safeSubtitles) {
+                        args.push(`--sub-file=${url}`);
                     }
                 } else {
                     // PotPlayer
@@ -475,8 +561,8 @@ export const externalPlayerController = {
                     if (resumeSec > 0) {
                         args.push(`/seek=${formatHms(resumeSec)}`);
                     }
-                    if (subtitles && subtitles.length > 0 && subtitles[0]?.url) {
-                        args.push(`/sub=${subtitles[0].url}`);
+                    if (safeSubtitles.length > 0) {
+                        args.push(`/sub=${safeSubtitles[0]}`);
                     }
                 }
 

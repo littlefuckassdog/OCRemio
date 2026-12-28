@@ -120,7 +120,7 @@ Torrents you stream are saved on your disk while you watch. Under Settings > Pla
 
 | Platform | Download |
 | --- | --- |
-| **Windows** (x64) | [Installer](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.2/OCRemio-1.0.2-win-x64-Setup.exe) · [Portable](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.2/OCRemio-1.0.2-win-x64-Portable.exe) |
+| **Windows** (x64) | [Installer](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.3/OCRemio-1.0.3-win-x64-Setup.exe) · [Portable](https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.3/OCRemio-1.0.3-win-x64-Portable.exe) |
 
 The portable version runs without installing, but it keeps its settings and sign-in in the same folder as the installed one. For macOS, Linux or Windows on ARM, [build it yourself](#build). OCRemio has only been tested on Windows x64.
 
