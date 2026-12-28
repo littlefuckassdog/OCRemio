@@ -6,8 +6,9 @@ import { execFile, spawn } from 'child_process';
 import { getLogger } from '../utils/logger';
 import { IPC_CHANNELS } from '../constants';
 import { systemTool } from '../utils/systemTool';
-import { app, ipcMain, BrowserWindow, shell } from 'electron';
+import { app, ipcMain, BrowserWindow, dialog, shell } from 'electron';
 import { VALID_EXTERNAL_PLAYERS, type ExternalPlayer } from '../interfaces/ExternalPlayerTypes';
+import { cleanPlaylist, isLocalProgramPath, isOpenableUrl, mediaUrl } from '../utils/launchSecurity';
 
 const logger = getLogger("ExternalPlayerController");
 
@@ -97,8 +98,8 @@ export function openExternalUrlOrPlaylist(rawUrl: string): void {
     if (rawUrl.startsWith(M3U_DATA_URI_PREFIX)) {
         try {
             const encoded = rawUrl.slice(M3U_DATA_URI_PREFIX.length);
-            const playlist = Buffer.from(encoded, 'base64').toString('utf8');
-            if (!playlist.trimStart().startsWith('#EXTM3U')) {
+            const playlist = cleanPlaylist(Buffer.from(encoded, 'base64').toString('utf8'));
+            if (!playlist) {
                 logger.warn('Rejected invalid M3U data URI playlist.');
                 return;
             }
@@ -115,6 +116,11 @@ export function openExternalUrlOrPlaylist(rawUrl: string): void {
         return;
     }
 
+    if (!isOpenableUrl(rawUrl)) {
+        logger.warn('Refused to open something that is not a web link.');
+        return;
+    }
+
     shell.openExternal(rawUrl).catch((err) => {
         logger.warn(`Failed to open external URL '${rawUrl}': ${err}`);
     });
@@ -123,6 +129,62 @@ export function openExternalUrlOrPlaylist(rawUrl: string): void {
 function findPlayerPath(player: LaunchablePlayer): string | null {
     const paths = PLAYER_PATHS[process.platform]?.[player] ?? [];
     return paths.find(p => existsSync(p)) ?? null;
+}
+
+// Player programs the person has said yes to, kept where the page can't write
+function approvedPlayersFile(): string {
+    return join(app.getPath('userData'), 'approved-players.json');
+}
+
+function approvedPlayers(): string[] {
+    try {
+        const list: unknown = JSON.parse(readFileSync(approvedPlayersFile(), 'utf8'));
+        return Array.isArray(list) ? list.filter((p): p is string => typeof p === 'string') : [];
+    } catch {
+        return [];
+    }
+}
+
+// not asked again until the app restarts
+const refusedPlayers = new Set<string>();
+let asking = false;
+
+// The page can name any program, so one outside the usual install places needs a yes in a
+// native dialog, which the page can't answer
+async function mayRun(player: LaunchablePlayer, path: string): Promise<boolean> {
+    if (PLAYER_PATHS[process.platform]?.[player]?.includes(path)) return true;
+    if (!isLocalProgramPath(path)) return false;
+    const key = `${player}\n${path}`;
+    if (approvedPlayers().includes(key)) return true;
+    if (asking || refusedPlayers.has(key)) return false;
+
+    asking = true;
+    try {
+        const options = {
+            type: 'warning' as const,
+            title: 'External player',
+            message: `Use this program as your ${player === 'potplayer' ? 'PotPlayer' : player.toUpperCase()} player?`,
+            detail: `${path}\n\nOCRemio asks once for each player you set. Choose Cancel if you didn't set this path in Settings.`,
+            buttons: ['Cancel', 'Use it'],
+            defaultId: 0,
+            cancelId: 0,
+            noLink: true,
+        };
+        const win = BrowserWindow.getAllWindows()[0];
+        const { response } = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
+        if (response !== 1) {
+            refusedPlayers.add(key);
+            return false;
+        }
+        try {
+            writeFileSync(approvedPlayersFile(), JSON.stringify([...approvedPlayers(), key], null, 2));
+        } catch (err) {
+            logger.warn(`Could not remember the chosen player: ${err}`);
+        }
+        return true;
+    } finally {
+        asking = false;
+    }
 }
 
 function getWatchLaterDir(): string {
@@ -397,10 +459,10 @@ export const externalPlayerController = {
     initIPC: () => {
         ipcMain.handle(
             IPC_CHANNELS.LAUNCH_EXTERNAL_PLAYER,
-            (
+            async (
                 _,
                 player: string,
-                streamUrl: string,
+                rawStreamUrl: string,
                 customPath?: string,
                 subtitles?: { url: string; lang: string }[],
                 startTime?: number
@@ -411,6 +473,17 @@ export const externalPlayerController = {
                 }
 
                 const launchPlayer = player as LaunchablePlayer;
+                const streamUrl = mediaUrl(rawStreamUrl);
+                if (!streamUrl) {
+                    logger.error('Refused a stream address that is not a video link.');
+                    return { success: false, error: 'This stream can\'t be opened in an external player.' };
+                }
+                if (customPath && !(await mayRun(launchPlayer, customPath))) {
+                    return { success: false, error: 'That player path wasn\'t approved. Check it in Settings and restart OCRemio to be asked again.' };
+                }
+                const safeSubtitles = (Array.isArray(subtitles) ? subtitles : [])
+                    .map(sub => mediaUrl(sub?.url))
+                    .filter((url): url is string => url !== null);
                 const rawPlayerPath = customPath || findPlayerPath(launchPlayer);
                 const playerPath = rawPlayerPath ? resolveExecutablePath(rawPlayerPath) : null;
                 if (!playerPath) {
@@ -448,10 +521,8 @@ export const externalPlayerController = {
                     if (resumeSec > 0) {
                         args.push(`--start=${resumeSec}`);
                     }
-                    if (subtitles && subtitles.length > 0) {
-                        for (const sub of subtitles) {
-                            args.push(`--sub-file=${sub.url}`);
-                        }
+                    for (const url of safeSubtitles) {
+                        args.push(`--sub-file=${url}`);
                     }
                 } else if (launchPlayer === 'vlc') {
                     args = [
@@ -464,10 +535,8 @@ export const externalPlayerController = {
                     if (resumeSec > 0) {
                         args.push(`--start-time=${resumeSec}`);
                     }
-                    if (subtitles && subtitles.length > 0) {
-                        for (const sub of subtitles) {
-                            args.push(`--sub-file=${sub.url}`);
-                        }
+                    for (const url of safeSubtitles) {
+                        args.push(`--sub-file=${url}`);
                     }
                 } else {
                     // PotPlayer
@@ -475,8 +544,8 @@ export const externalPlayerController = {
                     if (resumeSec > 0) {
                         args.push(`/seek=${formatHms(resumeSec)}`);
                     }
-                    if (subtitles && subtitles.length > 0 && subtitles[0]?.url) {
-                        args.push(`/sub=${subtitles[0].url}`);
+                    if (safeSubtitles.length > 0) {
+                        args.push(`/sub=${safeSubtitles[0]}`);
                     }
                 }
 

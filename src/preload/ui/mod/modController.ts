@@ -315,7 +315,7 @@ export const modController = {
                     if (result === 0) {
                         modController._applyUpdate(type, itemFile, updateData.newContent!, updateData.newMetaData!);
                     } else if (result === 2) {
-                        shell.openExternal(updateData.updateUrl!);
+                        if (/^https:\/\//i.test(updateData.updateUrl!)) void shell.openExternal(updateData.updateUrl!);
                     }
                 } else {
                     modController._applyUpdate(type, itemFile, updateData.newContent!, updateData.newMetaData!);
