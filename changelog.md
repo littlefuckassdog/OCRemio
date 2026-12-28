@@ -2,6 +2,7 @@
 
 ## 1.0.5
 
+- **Downloads:** save movies and episodes from your debrid service and watch them offline. The Downloads button at the bottom left shows what's downloading and what's done.
 - **Hover cards:** rest the mouse on a movie or show to see its trailer, a description and buttons. Trailers start muted, and at 15% volume when you turn the sound on.
 - **Choose Random** on the Library page opens a case with your movies and shows and picks one to watch.
 - **Settings > OCRemio > Features** has the options for everything OCRemio adds. Watch Together, Remove Finished Movies and the Trakt account moved there from Player.

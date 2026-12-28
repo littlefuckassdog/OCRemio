@@ -38,6 +38,8 @@ import { setupHistoryPage } from "./ui/trakt/historyPage";
 import { setupUpdateNotice } from "./ui/updateNotice";
 import { setupHoverCards } from "./ui/hoverCards/hoverCards";
 import { setupRandomPick } from "./ui/randomPick/randomButton";
+import { setupDownloadButtons } from "./ui/downloads/streamRows";
+import { setupDownloadsNav } from "./ui/downloads/downloadsNav";
 import { setupHideToTray, setupSwitchAria } from "./ui/hideToTray";
 import { setupShaderControls, setShaderControlsState } from "./ui/player/shaderControls";
 import { setupStatsOverlay } from "./ui/player/statsOverlay";
@@ -159,6 +161,8 @@ window.addEventListener("load", () => {
     setupUpdateNotice();
     setupHoverCards();
     setupRandomPick();
+    setupDownloadButtons();
+    setupDownloadsNav();
     // kids lock was removed, drop what it left behind
     for (const key of ["enhanced_kids_profiles", "enhanced_kids_ratings", "enhanced_kids_active_last"]) localStorage.removeItem(key);
     setupHideToTray();

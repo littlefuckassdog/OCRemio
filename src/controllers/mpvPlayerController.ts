@@ -14,6 +14,7 @@ import { trayController } from './trayController';
 import { thumbnailController } from './thumbnailController';
 import { openExternalUrlOrPlaylist } from './externalPlayerController';
 import { subtitleProxyController } from './subtitleProxyController';
+import DownloadLibrary from '../utils/DownloadLibrary';
 import { ChapterInfo, PlaybackStats, PlayerEnhancementPrefs, SubtitleStyle } from '../interfaces/PlayerEnhancements';
 
 const logger = getLogger('MpvPlayerController');
@@ -1287,6 +1288,11 @@ class MpvPlayerController {
         }
 
         if (cmdName === 'loadfile') {
+            const downloaded = DownloadLibrary.localUrl(cmdArgs[0]);
+            if (downloaded) {
+                logger.info('Playing the downloaded file');
+                cmdArgs[0] = downloaded;
+            }
             this.mediaEpoch += 1;
             this.awaitingPlayback = true;
             this.heldTimePos = null;

@@ -60,6 +60,15 @@ A History tab in the sidebar shows everything you've watched according to [Trakt
 
 It needs a Trakt account, see [Set up Trakt](#set-up-trakt).
 
+### Offline downloads
+
+A download button next to play saves a movie or episode from your debrid service. The Downloads button at the bottom left shows what's running, with pause and continue, and everything you saved.
+
+- Only sources from a debrid service can be downloaded. Torrents don't get the button.
+- Files go to an OCRemio folder in your Videos folder. You can pick another one on the Downloads page.
+- A download that gets interrupted continues where it stopped, also after a restart.
+- Without internet, OCRemio opens and plays your downloads as long as you've used it online before. If Stremio's page can't be opened at all, you get a list of your downloads that opens them in your computer's video player.
+
 ### Auto remove from library when a movie is finished
 
 If you use your library as a watchlist, finished movies no longer pile up in it. A movie is removed once you've played it to the end or stopped in its last 5%.

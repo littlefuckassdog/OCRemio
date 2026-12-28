@@ -20,6 +20,7 @@ import { buildControllerCategoryContent } from "./controllerSettings";
 import { buildUpdatesCategoryContent } from "./updatesSettings";
 import { createClearCacheRow, refreshCacheSize } from "./clearCache";
 import { buildFeaturesCategoryContent } from "./ocremioSettings";
+import { buildDownloadsPage, refreshDownloadsPage } from "../downloads/downloadsPage";
 import { settingsSearch } from "./settingsSearch";
 
 const logger = getLogger("SettingsBuilder");
@@ -622,6 +623,7 @@ export const settingsBuilder = {
 
         if (applyRouteState()) {
             if (location.hash.endsWith("/player")) refreshCacheSize();
+            if (location.hash.endsWith("/downloads")) void refreshDownloadsPage();
             // again after React re-renders, it likes to re-highlight its first item
             requestAnimationFrame(() => {
                 applyRouteState();
@@ -681,6 +683,8 @@ export const settingsBuilder = {
                 buildFeaturesCategoryContent(category);
             } else if (key === "player") {
                 buildPlayerCategoryContent(category);
+            } else if (key === "downloads") {
+                buildDownloadsPage(category);
             } else if (key === "controller") {
                 buildControllerCategoryContent(category);
             } else if (key === "updates") {
