@@ -29,6 +29,23 @@ jobs:
       - run: node node_modules/electron/install.js
       - run: npx --no-install electron-rebuild -f --arch=x64 -o electron-libmpv
       - run: npm test
+      # Ship the same libmpv as 1.0.2, so this release changes only the app.
+      - name: Use the libmpv from 1.0.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          name=mpv-dev-x86_64-20261227-git-aa2027d87d.7z
+          url=https://github.com/zhongfly/mpv-winbuild/releases/download/2026-12-27-aa2027d87d/$name
+          out=resources/libmpv/win-x64
+          mkdir -p "$out" "$RUNNER_TEMP/mpv"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name" "$url"
+          7z x -y -o"$RUNNER_TEMP/mpv" "$RUNNER_TEMP/$name" >/dev/null
+          cp "$RUNNER_TEMP/mpv/libmpv-2.dll" "$out/"
+          printf '%s\n' "libmpv-2.dll comes unmodified from $name" "$url" "" \
+            "mpv source: https://github.com/mpv-player/mpv/tree/aa2027d87d" \
+            "Build scripts, patches and the source of every library built into it:" \
+            "https://github.com/zhongfly/mpv-winbuild" \
+            "https://github.com/shinchiro/mpv-winbuild-cmake" > "$out/libmpv-source.txt"
       - name: Package
         shell: bash
         run: npm run build:win:x64 -- --publish never
