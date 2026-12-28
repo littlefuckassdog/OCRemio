@@ -96,7 +96,8 @@ function createVolumeRow(): HTMLElement {
     slider.step = "5";
     slider.value = String(getTrailerVolume());
     slider.setAttribute("aria-label", "Trailer volume");
-    slider.style.cssText = "width: 150px; cursor: pointer; accent-color: var(--accent-color, var(--primary-accent-color, #7b5bf5));";
+    // Stremio hides the track of every control
+    slider.style.cssText = "appearance: auto; width: 150px; cursor: pointer; accent-color: var(--accent-color, var(--primary-accent-color, #7b5bf5));";
     const value = document.createElement("span");
     value.style.cssText = "min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--foreground-color-primary, var(--primary-foreground-color, #fff));";
     const render = () => { value.textContent = `${slider.value}%`; };

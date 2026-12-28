@@ -46,6 +46,10 @@ Rest the mouse on a movie or show for two seconds and a card opens over it, with
 
 Trailers come from YouTube, which can see your IP address and may show ads.
 
+### Choose Random
+
+Can't decide? **Choose Random** on the Library page opens a case with the posters of your library. They roll past, and the one it stops on is what you watch. Pick movies, shows or both before you open it.
+
 ### Watch history
 
 A History tab in the sidebar shows everything you've watched according to [Trakt](https://trakt.tv), day by day.
