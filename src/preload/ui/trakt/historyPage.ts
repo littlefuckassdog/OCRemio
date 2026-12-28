@@ -15,6 +15,7 @@ const ROUTE = "#/addons?enhanced=history";
 const TAB = "data-eh-history-tab";
 const UNSELECTED = "data-eh-unselected";
 const ROUTE_CLASS = "eh-history-route";
+const OUTLINE = "data-eh-outline";
 // coming back within this time doesn't ask Trakt again
 const RECHECK_MS = 15_000;
 const DRAW_MS = 250;
@@ -35,6 +36,8 @@ let drawTimer: ReturnType<typeof setTimeout> | null = null;
 let selectedClass = "selected";
 let active = false;
 let arrivedAt = 0;
+// Stremio's Addons icon as it looks when the page isn't open
+let addonsOutline: SVGElement | null = null;
 
 const onRoute = () => location.hash === ROUTE;
 
@@ -149,6 +152,24 @@ function createTab(library: HTMLAnchorElement): HTMLAnchorElement {
 
 const selectedName = (element: Element) => [...element.classList].find(name => name === "selected" || name.startsWith("selected-"));
 
+// Stremio draws an open page's tab with a filled icon. On History that would leave Addons looking half open.
+// Its own icon is only hidden, not changed: Stremio keeps drawing into it.
+function syncAddonsIcon(addons: Element): void {
+    const icon = addons.querySelector<SVGElement>(`svg:not([${OUTLINE}])`);
+    const stand = addons.querySelector(`[${OUTLINE}]`);
+    if (!icon) return;
+    if (!active) {
+        stand?.remove();
+        icon.style.display = "";
+        if (!selectedName(addons)) addonsOutline = icon.cloneNode(true) as SVGElement;
+    } else if (addonsOutline && !stand) {
+        const copy = addonsOutline.cloneNode(true) as SVGElement;
+        copy.setAttribute(OUTLINE, "");
+        icon.before(copy);
+        icon.style.display = "none";
+    }
+}
+
 function syncTabs(): void {
     for (const nav of document.querySelectorAll('nav[class*="vertical-nav-bar"]')) {
         const library = nav.querySelector<HTMLAnchorElement>(`a[href^="#/library"]:not([${TAB}])`);
@@ -175,6 +196,7 @@ function syncTabs(): void {
             addons.classList.add(addons.getAttribute(UNSELECTED)!);
             addons.removeAttribute(UNSELECTED);
         }
+        if (addons) syncAddonsIcon(addons);
         tab.classList.toggle(selectedClass, active);
         if (active) tab.setAttribute("aria-current", "page");
         else tab.removeAttribute("aria-current");
@@ -242,6 +264,11 @@ export function setupHistoryPage(): void {
         setTimeout(sync, 100);
     };
     window.addEventListener("hashchange", onChange);
+    // Every page has its own sidebar, drawn when it first opens. Adding the tab as it appears, before the
+    // screen is painted, keeps the icons below from jumping.
+    new MutationObserver(() => {
+        if (!location.hash.startsWith("#/player")) sync();
+    }).observe(document.body, { childList: true, subtree: true });
     createFeatureLoop({
         isEnabled: () => true,
         intervalMs: 500,

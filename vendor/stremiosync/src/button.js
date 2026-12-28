@@ -106,6 +106,11 @@
             }
         };
         setInterval(syncIdle, 150);
+        // OCRemio: a page draws its own top bar. Move the button there as it appears, not a moment later
+        new MutationObserver((records) => {
+            const bar = '[class*="horizontal-nav-bar-container"]';
+            if (records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1 && (n.matches(bar) || n.querySelector(bar))))) syncDock();
+        }).observe(document.body, { childList: true, subtree: true });
         // don't let the controls hide when the mouse leaves the window while the panel is open
         const leftWindow = (e) => {
             if (S.open && inPlayerDock() && !e.relatedTarget) e.stopImmediatePropagation();
