@@ -1,6 +1,6 @@
 {
   "name": "ocremio",
-  "version": "1.0.4",
+  "version": "1.0.5-beta.1",
   "description": "OCRemio: Stremio with intro skip and credit skip, automatic library clean-up and Trakt history.",
   "main": "./dist/main.js",
   "scripts": {
