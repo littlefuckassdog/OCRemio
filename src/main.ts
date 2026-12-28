@@ -538,7 +538,8 @@ function openStremioURL(url: string) {
 
 function handleStremioURL(url: string) {
     try {
-        console.log('Received stremio:// URL:', url);
+        // a watch party invite is a key to the room, keep it out of the log
+        console.log('Received stremio:// URL:', url.replace(/([?&]ss=)[^&#]+/, '$1[hidden]'));
 
         if (mainWindow && url.endsWith("/manifest.json")) {
             mainWindow.loadURL(URLS.STREMIO_WEB_ADD_ADDON + encodeURIComponent(url));

@@ -4,7 +4,7 @@
   "description": "OCRemio: Stremio with intro skip and credit skip, automatic library clean-up and Trakt history.",
   "main": "./dist/main.js",
   "scripts": {
-    "dist": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node ./copyComponents.js",
+    "dist": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node ./copyComponents.js && node ./scripts/build-watchparty.mjs",
     "watch": "tsc -w",
     "test": "npm run dist && node --test tests/*.test.js",
     "lint": "eslint -c .eslintrc --ext .ts ./src",
@@ -32,6 +32,8 @@
     "@types/unzipper": "^0.10.11",
     "electron": "^45.0.0",
     "electron-builder": "^26.4.0",
+    "esbuild": "0.28.2",
+    "nostr-tools": "2.26.1",
     "typescript": "^5.7.2"
   },
   "dependencies": {
@@ -67,7 +69,7 @@
     "files": [
       "**/*",
       "!resources/libmpv/**",
-      "!{src,examples,flatpak,scripts,build,tests}/**",
+      "!{src,examples,flatpak,scripts,build,tests,vendor}/**",
       "!images/!(icon.*)",
       "!images/screenshots/**",
       "!**/*.{map,iobj,ipdb,pdb}"

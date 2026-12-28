@@ -225,6 +225,7 @@
 
     const BUSY_AFTER = 600;
     function view() {
+        if (S.linkInvite) return "linkinvite";
         if (S.prefsOpen) return "prefs";
         if (inRoom()) return "room";
         // keep the form up for a moment while connecting, so a quick join goes straight to the room

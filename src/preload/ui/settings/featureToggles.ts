@@ -4,6 +4,7 @@ import { isAutoSkipEnabled, isSkipSegmentsEnabled, setAutoSkipEnabled, setSkipSe
 import { isPlayerInfoEnabled, setPlayerInfoEnabled } from "../player/info/playerInfoOverlay";
 import { isRemoveFinishedEnabled, setRemoveFinishedEnabled } from "../player/removeFinished";
 import { isMaturityNoticeEnabled, setMaturityNoticeEnabled } from "../player/maturityNotice";
+import { isWatchPartyEnabled, setWatchPartyEnabled } from "../watchParty";
 
 interface FeatureToggle {
     id: string;
@@ -55,6 +56,18 @@ export const FEATURE_TOGGLE_GROUPS: ToggleGroup[] = [
                 description: "When a title starts, briefly show its age rating (e.g. PG-13 or 16+) and why (violence, language, ...) in the top left. Uses IMDb Parents Guide votes and Wikidata.",
                 get: isMaturityNoticeEnabled,
                 set: setMaturityNoticeEnabled,
+            },
+        ],
+    },
+    {
+        title: "Watch Party",
+        toggles: [
+            {
+                id: "watchpartyToggle",
+                label: "Watch Together",
+                description: "Watch with friends in sync. Adds a Watch together button for creating or joining a room. Takes effect after restarting the app.",
+                get: isWatchPartyEnabled,
+                set: setWatchPartyEnabled,
             },
         ],
     },

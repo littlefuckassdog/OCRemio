@@ -53,7 +53,8 @@
         { key: "floodGuard", type: "toggle", label: "Advanced room: Limits against floods", def: true,
             description: "The host's choice applies to everyone in the room; yours, to rooms you host. Slows down someone trying to flood the room. Without a server: up to 10 people join at once, then 6 a minute, and anyone sending more than 20 messages a second has the rest ignored. On a server: at most 8 people from one network (an IPv6 /64 counts as one). A server that sets its own limit always applies it, whatever is chosen here." },
     ];
-    const seAPI = (typeof StremioEnhancedAPI !== "undefined" && StremioEnhancedAPI && typeof StremioEnhancedAPI.registerSettings === "function") ? StremioEnhancedAPI : null;
+    // OCRemio: built in, so there is no plugin settings page. Settings are in the watch party menu
+    const seAPI = null;
     let prefsInPanel = !seAPI;
     function prefValue(p, v) {
         if (v === undefined || v === null) return undefined;

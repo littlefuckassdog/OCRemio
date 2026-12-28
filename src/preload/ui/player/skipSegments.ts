@@ -16,6 +16,7 @@ import { getChapters } from "./chapterMarkers";
 import { Lookup, PlaybackTarget, lookUp } from "./skipLookup";
 import { Segment, SegmentKind, matchSegments } from "./skipMatch";
 import { ChapterInfo } from "../../../interfaces/PlayerEnhancements";
+import { announceSeek } from "../watchParty";
 
 const logger = getLogger("SkipSegments");
 
@@ -109,6 +110,7 @@ function seekTo(seconds: number): void {
     if (!video) return;
     try {
         video.currentTime = Math.max(0, seconds);
+        announceSeek(Math.max(0, seconds));
     } catch (err) {
         logger.warn(`Seek failed: ${err}`);
     }

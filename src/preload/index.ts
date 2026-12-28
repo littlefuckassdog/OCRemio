@@ -41,6 +41,7 @@ import { setupStatsOverlay } from "./ui/player/statsOverlay";
 import { setupThumbnailPreview, setThumbnailPreviewEnabledState } from "./ui/player/thumbnailPreview";
 import { setupSubtitleSizeControl, setSubtitleScaleState, setSubtitleSizeStepState } from "./ui/player/subtitleSizeControl";
 import { setupPlayerMenuExtras, setMenuExtrasState } from "./ui/player/playerMenuExtras";
+import { loadWatchParty } from "./ui/watchParty";
 import { setupKeyboardNavigationFix } from "./ui/keyboardNavFix";
 import { setupControllerShim, setNativeGamepadSuppressed } from "./ui/controller/controllerShim";
 import { controllerEngine } from "./ui/controller/controllerEngine";
@@ -228,6 +229,8 @@ window.addEventListener("load", () => {
         });
     }
 
+    // before the plugins: a StremioSync plugin added by hand then does nothing
+    loadWatchParty();
     loadEnabledPlugins();
 
     let isTransparencyEnabled = false;

@@ -17,7 +17,12 @@
     }
 
     function buildView(v) {
-        if (v === "prefs") {
+        if (v === "linkinvite") {
+            panel.innerHTML = header("Watch Together") + `<div class="card"><div style="font-weight:700">Join this watch party?</div>
+              <div class="note" style="margin-top:8px">The room runs on <b>${esc(S.linkInvite.where)}</b>, which can see your IP address. The people in it see your name and picture, and the host can open titles and start playback here.</div>
+              ${S.session ? `<div class="note" style="margin-top:8px">You'll leave the room you're in.</div>` : ""}</div>
+              <button class="btn" data-a="linkjoin">Join</button><button class="btn ghost" data-a="linkignore">Don't join</button>`;
+        } else if (v === "prefs") {
             panel.innerHTML = header("Settings") + PREFS.map((p) => {
                 const text = `<div class="pl"><div>${esc(p.label)}</div>${p.description ? `<div class="note" style="margin-top:3px">${esc(p.description)}</div>` : ""}</div>`;
                 if (p.type === "toggle") return `<div class="pref row-pref">${text}<button class="tg${settings[p.key] ? " on" : ""}" data-pref="${p.key}"></button></div>`;
@@ -101,6 +106,7 @@
     }
 
     function updateDynamic(v) {
+        if (v === "linkinvite") return;
         if (v === "prefs") { const w = whereText(); panel.querySelectorAll(".where").forEach((el) => { if (el.innerHTML !== w) el.innerHTML = w; }); return; }
         if (v === "busy") {
             const s = S.session || {};
@@ -176,7 +182,7 @@
         // one line per room, so the text holds still between renders
         const msg = inviteMessage(sess);
         // a bare link, so chat apps show the page's preview card; the code for when the link doesn't open Stremio
-        const text = [msg.text, link].filter(Boolean).join(" ") + "\nOr paste this code in StremioSync: " + invite + (msg.line ? "\n" + msg.line : "");
+        const text = [msg.text, link].filter(Boolean).join(" ") + "\nOr paste this code under Watch together: " + invite + (msg.line ? "\n" + msg.line : "");
         setHTML(root.getElementById("share"), `<div class="card invite">
             <div class="invite-acts"><button class="btn" data-copy="${esc(text)}">${copyLabel(text, "Copy invite")}</button><button class="btn danger" data-a="leave">Leave</button></div>
             <div class="code-line"><span>Room code</span>${settings.hideCode ? `<span class="code hid" role="img" aria-label="Room code hidden" title="Hidden. Copy invite still works."><span aria-hidden="true">${decoyCode()}</span></span>` : `<span class="code">${esc(Nostr.showCode(code))}</span>`}</div></div>`);
@@ -244,9 +250,11 @@
         if (!inv) { toast("That invite link isn't complete", true); return; }
         const s = S.session;
         if (s && s.code === inv.code && (inv.nostr ? s.nostr && [...s.relays].sort().join() === [...inv.relays].sort().join() : s.url === inv.url)) { toast("You're already in this room"); return; }
-        log.info("joining from an invite link");
-        toast("Joining the room from the invite");
-        useInvite(text);
+        // OCRemio: any web page can open a stremio:// link, so ask before joining
+        S.linkInvite = { text, where: inv.nostr ? inv.relays.map((u) => new URL(u).host).join(", ") : inv.label };
+        log.info("asking before joining from an invite link");
+        if (!S.open) toggle();
+        else { lastView = ""; render(); }
     }
 
     function onClick(e) {
@@ -276,6 +284,13 @@
         };
         if (/^(create|join|joininvite)$/.test(t.dataset.a || "")) S.pressed = t.dataset.a;
         switch (t.dataset.a) {
+            case "linkjoin": case "linkignore": {
+                const asked = S.linkInvite;
+                S.linkInvite = null; lastView = "";
+                if (t.dataset.a === "linkjoin" && asked) useInvite(asked.text);
+                render();
+                break;
+            }
             case "prefs": S.prefsOpen = true; lastView = ""; render(); break;
             case "prefsdone": S.prefsOpen = false; lastView = ""; render(); break;
             case "showcode": {

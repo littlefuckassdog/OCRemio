@@ -6,6 +6,7 @@
         rs: null, // {paused, pos, at, rate, seq}, at in local ms
         rtt: -1,
         open: false,
+        linkInvite: null, // OCRemio: an invite from a link, waiting for a yes
         lastCode: "", lastInvite: "", // for the Join form, until Stremio closes
     };
     const isHost = () => !!(S.room && S.you && S.room.hostId === S.you);

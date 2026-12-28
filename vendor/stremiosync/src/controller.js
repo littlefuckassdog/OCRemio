@@ -249,6 +249,10 @@
         if (v) localAction("seek", v, { pos, viaStremio: true });
         return true;
     }
+    // OCRemio: its skip buttons and chapter marks seek from outside the page, and say so here
+    window.addEventListener("message", (e) => {
+        if (e.source === window && e.data && typeof e.data.ocremioSeek === "number") otherPluginSeek(e.data.ocremioSeek);
+    });
     // when the room lets go of the player, restore the speed Stremio asked for
     let gateWas = false;
     function syncHandover() {

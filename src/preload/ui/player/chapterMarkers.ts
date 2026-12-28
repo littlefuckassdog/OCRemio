@@ -2,6 +2,7 @@ import Helpers from '../../../utils/Helpers';
 import { mpvPlayerAPI } from '../../api/mpvPlayer';
 import { isPlayerRoute, sendShellMessageToMain } from '../mpvShellBridge';
 import { ChapterInfo } from '../../../interfaces/PlayerEnhancements';
+import { announceSeek } from '../watchParty';
 
 let chapters: ChapterInfo[] = [];
 let chapterMarkersEnabled = true;
@@ -82,6 +83,7 @@ function jumpChapter(direction: -1 | 1): void {
                 args: ['mpv-command', ['seek', String(target.time), 'absolute']],
             })
         );
+        announceSeek(target.time);
         Helpers.createToast('chapter-jump', 'Chapter', target.title, 'info');
     } catch {
         // Ignore seek errors

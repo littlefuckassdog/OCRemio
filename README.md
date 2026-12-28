@@ -22,6 +22,18 @@ OCRemio uses Trakt but is not endorsed or certified by Trakt.
 
 ## What's new in OCRemio
 
+### Watch Together
+
+Watch with friends in sync. Click **Watch together**, create a room and send the invite. Play, pause and seek then stay in step, and when the host opens a title, everyone's app opens it too.
+
+- Everyone needs OCRemio and plays from their own add-ons. Stream links and debrid keys are never sent.
+- Rooms go through public [Nostr](https://nostr.com) relays, encrypted with the room code. The relays can see your IP address. You can use your own server instead.
+- Anyone with the invite can join, and names aren't verified. The host can open titles and start playback in your app, so only join people you trust.
+- It works with the built-in player, not with external players.
+- To turn it off, go to Settings > OCRemio > Player > Watch Together.
+
+It's [StremioSync](https://github.com/t6fb3m59/stremiosync-plugin) by LogicalKarma, built in with a few [changes](vendor/stremiosync/OCREMIO-CHANGES.md).
+
 ### Watch history
 
 A History tab in the sidebar shows everything you've watched according to [Trakt](https://trakt.tv), day by day.
@@ -180,4 +192,4 @@ Player screenshots show [Sintel](https://durian.blender.org), © Blender Foundat
 
 ## License
 
-[MIT](LICENSE.md), with the copyright notices of the original authors. The downloads also contain parts under other licenses, such as mpv under the GPL, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+OCRemio's own code is [MIT](LICENSE.md), with the copyright notices of the original authors. Watch Together is [AGPL 3.0 or later](vendor/stremiosync/LICENSE), and [the other parts](THIRD-PARTY-NOTICES.md) have their own licenses. The downloads also contain parts under other licenses, such as mpv under the GPL, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
