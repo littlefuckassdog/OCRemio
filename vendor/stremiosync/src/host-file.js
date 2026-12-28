@@ -64,7 +64,7 @@
     }
     function sendMySource() {
         const rm = S.room && S.room.media;
-        if (!isHost() || !rm || !rm.key || mySrc.key !== rm.key || !mySrc.prints || !mySrc.prints.length) return;
+        if (!rm || !rm.key || (rm.by || S.room.hostId) !== S.you || mySrc.key !== rm.key || !mySrc.prints || !mySrc.prints.length) return;
         const p = mySrc.prints.join();
         if (p === (rm.src || []).join()) { sentSrc = p; return; }
         // resend if the room view still doesn't have it
@@ -74,7 +74,7 @@
     }
     function sameFileAsHost() { // null when unknown
         const rm = S.room && S.room.media;
-        if (isHost() || !rm || !rm.src || !rm.src.length || mySrc.key !== rm.key || !mySrc.prints || mediaKey() !== rm.key) return null;
+        if (!rm || (rm.by || S.room.hostId) === S.you || !rm.src || !rm.src.length || mySrc.key !== rm.key || !mySrc.prints || mediaKey() !== rm.key) return null;
         return mySrc.prints.some((f) => rm.src.includes(f));
     }
 
@@ -262,7 +262,7 @@ a[class*="last-used-"] [class*="flag-"]{background:var(--action-background-color
         if (!page || page.key !== rm.key) page = { key: rm.key, fromRoom: !!(arrivedFromRoom && arrivedFromRoom.key === rm.key && Date.now() - arrivedFromRoom.at < 5000), scrolled: false };
         syncHostButton(rm, matches[0] || null);
         const firstMark = [...document.querySelectorAll('a[data-stremiosync-match=""]')].find((a) => !hasClass(a, "play-button"));
-        if (firstMark && !isHost() && page.fromRoom && !page.scrolled && !(pick && settings.autoSource)) {
+        if (firstMark && (!isHost() || pickedByOther()) && page.fromRoom && !page.scrolled && !(pick && settings.autoSource)) {
             page.scrolled = true;
             try { firstMark.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* ignore */ }
         }

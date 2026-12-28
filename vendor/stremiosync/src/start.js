@@ -13,7 +13,7 @@
         // a new title in a room that waits for everyone starts paused; the room starts it once everyone has loaded
         const show = (k) => String(k || "").split("/").slice(0, 2).join("/");
         const nextOfRoom = !!(rk && key && rk !== key && !key.startsWith("stream:") && show(rk) === show(key));
-        const holdStart = !controlled && !!key && roomWait() === "everyone" && (isHost() || nextOfRoom);
+        const holdStart = !controlled && !!key && roomWait() === "everyone" && ((isHost() && !pickedByOther()) || picking() || nextOfRoom);
         load = { key, opened: vis.openedAt, at: now, t0: Clock.mono(), controlled, holdStart, pos: controlled ? Math.max(0, expectedPos(Clock.mono())) : null, paused: controlled ? !!S.rs.paused : null, intended: null };
         // joining a playing room: load where it will be once we've loaded, and start when it gets there
         const lead = controlled && !S.rs.paused && !S.rs.hold && clockTrusted() ? Math.min(loadTimes.max("open", 0) + startLags.peak(0), MAX_EARLY_MS) : 0;
@@ -21,7 +21,7 @@
         if (lead > 0) { load.pos = Math.ceil(load.pos + lead / 1000 * (S.rs.rate || 1)); load.paused = true; load.early = { seq: S.rs.seq }; }
         note(load.early ? "Stremio starts the room's title → loading it at " + fmt(load.pos) + ", " + (load.pos - expectedPos(Clock.mono())).toFixed(1) + " s ahead of the room (how long your loads take, to the next whole second), to start when the room gets there"
             : controlled ? "Stremio starts the room's title → starting it at " + fmt(load.pos) + (load.paused ? ", paused" : ", playing")
-            : holdStart ? "Stremio starts " + (isHost() ? "your new title" : "the show's next episode") + " → at its own start, paused until everyone has loaded"
+            : holdStart ? "Stremio starts " + (isHost() || picking() ? "your new title" : "the show's next episode") + " → at its own start, paused until everyone has loaded"
             : "Stremio starts " + (key || "a stream") + " → left as Stremio intends");
         return load;
     }

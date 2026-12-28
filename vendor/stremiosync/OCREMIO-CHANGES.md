@@ -12,4 +12,6 @@ contributors, under the [GNU AGPL 3.0 or later](LICENSE). The changes below are 
 - Settings are in the watch party menu, not on a plugin settings page.
 - The `@updateUrl` line is gone: the app never downloads a new version of it.
 - Skips and chapter marks from OCRemio's own buttons are sent to the room.
-- The copied invite message says where to paste the code in this app.
+- Copy code puts only the code on the clipboard; the one Code field takes it, older links and room codes.
+- While everyone has control, anyone's pick moves the whole room, the host too (rooms without a server).
+- Shorter settings text, and Back stays at the top of Settings.

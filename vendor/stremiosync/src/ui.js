@@ -81,6 +81,8 @@
 .panel::-webkit-scrollbar{width:6px}.panel::-webkit-scrollbar-thumb{background:var(--ss-line);border-radius:3px}
 .hd{display:flex;align-items:center;gap:6px;margin-bottom:16px}
 .hd h3{margin:0;font-size:16px;font-weight:700;flex:1;letter-spacing:.2px}
+.hd.stick{position:sticky;top:-20px;z-index:2;margin:-20px -20px 6px;padding:20px 20px 10px;background:var(--ss-modal);backdrop-filter:blur(15px)}
+.code.token{text-transform:none;letter-spacing:.5px;word-break:break-all;user-select:all}
 .x{background:none;border:0;color:var(--ss-dim);font-size:18px;cursor:pointer;line-height:1;padding:4px 6px;border-radius:8px;transition:background-color var(--ss-ease),color var(--ss-ease)}
 .x:hover{color:var(--ss-fg);background:var(--ss-surface)}
 label{display:block;font-size:11px;font-weight:600;color:var(--ss-dim);margin:16px 0 7px;text-transform:uppercase;letter-spacing:.6px}
