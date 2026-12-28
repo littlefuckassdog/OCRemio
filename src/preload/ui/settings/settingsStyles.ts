@@ -79,6 +79,7 @@ export const SETTINGS_STYLES = `
 #enhanced[data-show="themes"] > .enhanced-category:not([data-category="themes"]),
 #enhanced[data-show="plugins"] > .enhanced-category:not([data-category="plugins"]),
 #enhanced[data-show="marketplace"] > .enhanced-category:not([data-category="marketplace"]),
+#enhanced[data-show="features"] > .enhanced-category:not([data-category="features"]),
 #enhanced[data-show="player"] > .enhanced-category:not([data-category="player"]),
 #enhanced[data-show="controller"] > .enhanced-category:not([data-category="controller"]),
 #enhanced[data-show="about"] > .enhanced-category:not([data-category="about"]),

@@ -171,7 +171,7 @@ async function importMovies(value: unknown): Promise<TraktImportResult | null> {
     const failed = (code: "busy" | "not_connected" | "failed", text: string): TraktImportResult =>
         ({ added: 0, existing: 0, notMatched: [], leftOut: [], error: { code, message: text } });
     if (importing) return failed("busy", "An import is already running.");
-    if (!client.connected) return failed("not_connected", "Connect your Trakt account in Settings > Player first.");
+    if (!client.connected) return failed("not_connected", "Connect your Trakt account in Settings > Features first.");
     if (!items.length) return failed("failed", "There are no movies in your library.");
 
     importing = true;

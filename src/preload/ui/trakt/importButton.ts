@@ -11,7 +11,7 @@ const BUTTON_ID = "enhanced-trakt-import";
 const STYLE_ID = "enhanced-trakt-import-style";
 // all types or movies, Stremio adds ?sort=
 const ROUTE = /^#\/library(\/movie)?(\?.*)?$/;
-const SETTINGS_HASH = "#/settings/enhanced/player";
+const SETTINGS_HASH = "#/settings/enhanced/features";
 
 const STYLES = `
 #${BUTTON_ID} {
