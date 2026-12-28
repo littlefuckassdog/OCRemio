@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+A security update. Everyone on 1.0.2 should install it.
+
+- External players, links and downloads are checked more strictly.
+- If you set a player path by hand, OCRemio asks you once to approve it. The path has to be a program on this computer, not on a network share.
+
 ## 1.0.2
 
 More accurate skip buttons, videos that start faster, and a way to clear the cache.
