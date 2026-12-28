@@ -33,7 +33,7 @@ Module._load = function (request, ...rest) {
 };
 
 const { externalPlayerController, openExternalUrlOrPlaylist } = require(path.join(DIST, "controllers", "externalPlayerController.js"));
-const { mediaUrl, cleanPlaylist, isLocalProgramPath, MEDIA_FILE_EXT } = require(path.join(DIST, "utils", "launchSecurity.js"));
+const { mediaUrl, cleanPlaylist, localProgramPath, MEDIA_FILE_EXT } = require(path.join(DIST, "utils", "launchSecurity.js"));
 const { IPC_CHANNELS } = require(path.join(DIST, "constants"));
 externalPlayerController.initIPC();
 const launch = (...args) => handlers.get(IPC_CHANNELS.LAUNCH_EXTERNAL_PLAYER)({}, ...args);
@@ -55,25 +55,29 @@ test("only web video addresses become player arguments", async () => {
     assert.equal(spawned.length + dialogs.length, 0);
 });
 
+const program = name => path.join(userData, "players", process.platform === "win32" ? `${name}.exe` : name);
+
 test("a custom player runs only after a yes, asked once", async () => {
-    assert.equal((await launch("mpv", stream, custom + "-no")).success, false);
-    assert.equal((await launch("mpv", stream, custom + "-no")).success, false);
+    assert.equal((await launch("mpv", stream, program("other"))).success, false);
+    assert.equal((await launch("mpv", stream, program("another"))).success, false);
     assert.equal(dialogs.length, 1);
     assert.equal(spawned.length, 0);
 
     answer = 1;
     const subs = [{ url: "https://host/s.srt" }, { url: "/some/file" }];
-    assert.equal((await launch("vlc", stream, custom, subs)).success, true);
-    assert.equal((await launch("vlc", stream, custom)).success, true);
+    assert.equal((await launch("vlc", stream, program("vlc"), subs)).success, true);
+    assert.equal((await launch("vlc", stream, program("vlc"))).success, true);
     assert.equal(dialogs.length, 2);
-    assert.equal(spawned[0].program, custom);
+    assert.equal(spawned[0].program, program("vlc"));
     assert.deepEqual(spawned[0].args.filter(a => a.startsWith("--sub-file")), ["--sub-file=https://host/s.srt"]);
+    const passwords = spawned.map(s => s.args.find(a => a.startsWith("--http-password=")));
+    assert.notEqual(passwords[0], passwords[1]);
 });
 
 test("only full local paths are asked about", () => {
-    assert.equal(isLocalProgramPath("D:\\Players\\vlc.exe", "win32"), true);
-    for (const bad of ["vlc.exe", "\\\\server\\share\\vlc.exe", "//server/share/vlc.exe", "\\vlc.exe"])
-        assert.equal(isLocalProgramPath(bad, "win32"), false);
+    assert.equal(localProgramPath("D:\\Players\\x\\..\\vlc.exe", "win32"), "D:\\Players\\vlc.exe");
+    for (const bad of ["vlc.exe", "\\\\server\\share\\vlc.exe", "//server/share/vlc.exe", "\\vlc.exe", "C:\\a\\film.mp4", "C:\\a\\f.mp4:x.exe"])
+        assert.equal(localProgramPath(bad, "win32"), null);
 });
 
 test("only links are opened", () => {

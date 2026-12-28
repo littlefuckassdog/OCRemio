@@ -194,6 +194,8 @@ function restore(): void {
         logger.error(`Could not read the download queue: ${err}`);
     }
     saved.forEach(job => {
+        // queued by an older version: pick the file name again if it isn't a video or subtitle
+        if (job.target && !MEDIA_FILE_EXT.test(job.target)) job.target = null;
         const part = job.target ? `${job.target}.part` : null;
         jobs.set(job.id, {
             ...job,

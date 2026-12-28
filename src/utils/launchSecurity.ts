@@ -5,7 +5,7 @@ import { win32, posix } from "path";
 const MEDIA_URL = /^(https?|rtmps?|rtsps?|ftp):\/\//i;
 const OPENABLE_URL = /^(https?:\/\/|rtmps?:\/\/|rtsps?:\/\/|rtp:\/\/|ftp:\/\/|ipfs:\/\/|mailto:|magnet:|stremio:\/\/)/i;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
-export const MEDIA_FILE_EXT = /\.(mkv|mp4|avi|webm|mov|m4v|ts|wmv|flv|srt|vtt|ass|ssa|sub)$/i;
+export const MEDIA_FILE_EXT = /\.(mkv|mp4|avi|webm|mov|m4v|ts|m2ts|mts|mpg|mpeg|3gp|ogv|wmv|flv|srt|vtt|ass|ssa|sub)$/i;
 
 // A video or subtitle address that is safe as a player argument, or null
 export function mediaUrl(url: unknown): string | null {
@@ -37,9 +37,12 @@ export function cleanPlaylist(playlist: string): string | null {
     return entries ? kept.join("\n") + "\n" : null;
 }
 
-// A program path worth asking the person about: a full path on this computer
-export function isLocalProgramPath(path: unknown, platform: NodeJS.Platform = process.platform): path is string {
-    if (typeof path !== "string" || !path || CONTROL_CHARS.test(path)) return false;
-    if (platform !== "win32") return posix.isAbsolute(path);
-    return /^[a-z]:[\\/]/i.test(path) && win32.isAbsolute(path);
+// The full, tidied path of a program worth asking the person about, or null. It has to be on this
+// computer, and on Windows an .exe
+export function localProgramPath(value: unknown, platform: NodeJS.Platform = process.platform): string | null {
+    if (typeof value !== "string" || !value || CONTROL_CHARS.test(value)) return null;
+    if (platform !== "win32") return posix.isAbsolute(value) ? posix.normalize(value) : null;
+    if (!/^[a-z]:[\\/]/i.test(value)) return null;
+    const path = win32.normalize(value);
+    return /\.exe$/i.test(path) && !path.slice(2).includes(":") ? path : null;
 }

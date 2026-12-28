@@ -1,14 +1,14 @@
 import * as net from 'net';
 import * as crypto from 'crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'fs';
-import { basename, join } from 'path';
+import { basename, delimiter, isAbsolute, join } from 'path';
 import { execFile, spawn } from 'child_process';
 import { getLogger } from '../utils/logger';
 import { IPC_CHANNELS } from '../constants';
 import { systemTool } from '../utils/systemTool';
 import { app, ipcMain, BrowserWindow, dialog, shell } from 'electron';
 import { VALID_EXTERNAL_PLAYERS, type ExternalPlayer } from '../interfaces/ExternalPlayerTypes';
-import { cleanPlaylist, isLocalProgramPath, isOpenableUrl, mediaUrl } from '../utils/launchSecurity';
+import { cleanPlaylist, isOpenableUrl, localProgramPath, mediaUrl } from '../utils/launchSecurity';
 
 const logger = getLogger("ExternalPlayerController");
 
@@ -19,7 +19,8 @@ function mpvSocketPath(): string {
 // only this computer. VLC would listen on the whole network, and Windows would ask about it
 const VLC_HTTP_HOST = '127.0.0.1';
 const VLC_HTTP_PORT = 9090;
-const VLC_HTTP_PASSWORD = 'stremio';
+// new for every launch: whoever knows it can make VLC write files, so the page never learns it
+let vlcHttpPassword = '';
 
 type LaunchablePlayer = Exclude<ExternalPlayer, 'disabled'>;
 
@@ -145,18 +146,30 @@ function approvedPlayers(): string[] {
     }
 }
 
-// not asked again until the app restarts
-const refusedPlayers = new Set<string>();
+// after a no, that player isn't asked about again until the app restarts
+const refusedPlayers = new Set<LaunchablePlayer>();
 let asking = false;
 
+// a name typed without a folder, like "mpv": where the system would have found it
+function findOnPath(name: string): string | null {
+    if (/[\\/:]/.test(name)) return null;
+    const file = process.platform === 'win32' && !/\.exe$/i.test(name) ? `${name}.exe` : name;
+    const dirs = (process.env.PATH ?? '').split(delimiter).filter(dir => isAbsolute(dir));
+    return dirs.map(dir => join(dir, file)).find(path => existsSync(path)) ?? null;
+}
+
 // The page can name any program, so one outside the usual install places needs a yes in a
-// native dialog, which the page can't answer
-async function mayRun(player: LaunchablePlayer, path: string): Promise<boolean> {
-    if (PLAYER_PATHS[process.platform]?.[player]?.includes(path)) return true;
-    if (!isLocalProgramPath(path)) return false;
+// native dialog, which the page can't answer. Returns the program to run, or why not
+async function allowedPlayer(player: LaunchablePlayer, customPath: unknown): Promise<{ path: string } | { error: string }> {
+    const path = localProgramPath(typeof customPath === 'string' ? findOnPath(customPath) ?? customPath : null);
+    if (!path) return { error: 'That player path can\'t be used. In Settings, give the full path to the program on this computer.' };
+    if (PLAYER_PATHS[process.platform]?.[player]?.includes(path)) return { path };
+
     const key = `${player}\n${path}`;
-    if (approvedPlayers().includes(key)) return true;
-    if (asking || refusedPlayers.has(key)) return false;
+    if (approvedPlayers().includes(key)) return { path };
+    if (asking) return { error: 'Answer the question about your player first.' };
+    const refused = { error: 'That player wasn\'t approved. Restart OCRemio to be asked again.' };
+    if (refusedPlayers.has(player)) return refused;
 
     asking = true;
     try {
@@ -173,15 +186,15 @@ async function mayRun(player: LaunchablePlayer, path: string): Promise<boolean> 
         const win = BrowserWindow.getAllWindows()[0];
         const { response } = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
         if (response !== 1) {
-            refusedPlayers.add(key);
-            return false;
+            refusedPlayers.add(player);
+            return refused;
         }
         try {
             writeFileSync(approvedPlayersFile(), JSON.stringify([...approvedPlayers(), key], null, 2));
         } catch (err) {
             logger.warn(`Could not remember the chosen player: ${err}`);
         }
-        return true;
+        return { path };
     } finally {
         asking = false;
     }
@@ -400,7 +413,7 @@ async function getMpvStatus(): Promise<PlayerStatus | null> {
 
 async function getVlcStatus(): Promise<PlayerStatus | null> {
     try {
-        const auth = Buffer.from(`:${VLC_HTTP_PASSWORD}`).toString('base64');
+        const auth = Buffer.from(`:${vlcHttpPassword}`).toString('base64');
         const res = await fetch(`http://${VLC_HTTP_HOST}:${VLC_HTTP_PORT}/requests/status.json`, {
             headers: { Authorization: `Basic ${auth}` }
         });
@@ -478,13 +491,16 @@ export const externalPlayerController = {
                     logger.error('Refused a stream address that is not a video link.');
                     return { success: false, error: 'This stream can\'t be opened in an external player.' };
                 }
-                if (customPath && !(await mayRun(launchPlayer, customPath))) {
-                    return { success: false, error: 'That player path wasn\'t approved. Check it in Settings and restart OCRemio to be asked again.' };
+                let chosenPath: string | null = null;
+                if (customPath) {
+                    const chosen = await allowedPlayer(launchPlayer, customPath);
+                    if ('error' in chosen) return { success: false, error: chosen.error };
+                    chosenPath = chosen.path;
                 }
                 const safeSubtitles = (Array.isArray(subtitles) ? subtitles : [])
                     .map(sub => mediaUrl(sub?.url))
                     .filter((url): url is string => url !== null);
-                const rawPlayerPath = customPath || findPlayerPath(launchPlayer);
+                const rawPlayerPath = chosenPath ?? findPlayerPath(launchPlayer);
                 const playerPath = rawPlayerPath ? resolveExecutablePath(rawPlayerPath) : null;
                 if (!playerPath) {
                     logger.error(`${player} not found at any known path.`);
@@ -525,10 +541,11 @@ export const externalPlayerController = {
                         args.push(`--sub-file=${url}`);
                     }
                 } else if (launchPlayer === 'vlc') {
+                    vlcHttpPassword = crypto.randomBytes(16).toString('hex');
                     args = [
                         streamUrl,
                         '--extraintf=http',
-                        `--http-password=${VLC_HTTP_PASSWORD}`,
+                        `--http-password=${vlcHttpPassword}`,
                         `--http-host=${VLC_HTTP_HOST}`,
                         `--http-port=${VLC_HTTP_PORT}`,
                     ];
