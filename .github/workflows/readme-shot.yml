@@ -1,0 +1,43 @@
+name: Watch party screenshot
+on:
+  push:
+    branches:
+      - readme-shot
+permissions:
+  contents: write
+  actions: read
+jobs:
+  shot:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '23.x'
+      - name: Install the checked build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 52214002206 -n OCRemio-windows -D files
+          $setup = Start-Process (Get-Item files/release-builds/*-Setup.exe).FullName -ArgumentList '/S' -PassThru
+          if (-not $setup.WaitForExit(600000) -or $setup.ExitCode -ne 0) { throw 'install failed' }
+          Get-Process OCRemio -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 5
+      - name: Screenshot
+        shell: pwsh
+        run: |
+          npm ci --ignore-scripts
+          npm run dist
+          Copy-Item dist/watchparty.js dist-watchparty.js
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles -Recurse -Filter OCRemio.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          Start-Process $exe.FullName -ArgumentList '--remote-debugging-port=9222'
+          node shot/shot.js
+      - name: Keep the pictures
+        if: always()
+        shell: bash
+        run: |
+          git config user.name littlefuckassdog
+          git config user.email 356830119+littlefuckassdog@users.noreply.github.com
+          git add out && git commit -m "Screenshots" && git push
