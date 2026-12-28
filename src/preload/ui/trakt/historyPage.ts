@@ -12,6 +12,7 @@ import { CLOCK_ICON, createHistoryView } from "./historyView";
 import type { HistoryView, HistoryViewState } from "./historyView";
 
 const ROUTE = "#/addons?enhanced=history";
+const PAGE = '[class*="addons-container"]';
 const TAB = "data-eh-history-tab";
 const UNSELECTED = "data-eh-unselected";
 const ROUTE_CLASS = "eh-history-route";
@@ -35,6 +36,8 @@ let checkedAt = 0;
 let drawTimer: ReturnType<typeof setTimeout> | null = null;
 let selectedClass = "selected";
 let active = false;
+// still on screen: Stremio takes a moment to draw the next page after the address changed
+let shown = false;
 let arrivedAt = 0;
 // Stremio's Addons icon as it looks when the page isn't open
 let addonsOutline: SVGElement | null = null;
@@ -154,11 +157,11 @@ const selectedName = (element: Element) => [...element.classList].find(name => n
 
 // Stremio draws an open page's tab with a filled icon. On History that would leave Addons looking half open.
 // Its own icon is only hidden, not changed: Stremio keeps drawing into it.
-function syncAddonsIcon(addons: Element): void {
+function syncAddonsIcon(addons: Element, onHistory: boolean): void {
     const icon = addons.querySelector<SVGElement>(`svg:not([${OUTLINE}])`);
     const stand = addons.querySelector(`[${OUTLINE}]`);
     if (!icon) return;
-    if (!active) {
+    if (!onHistory) {
         stand?.remove();
         icon.style.display = "";
         if (!selectedName(addons)) addonsOutline = icon.cloneNode(true) as SVGElement;
@@ -181,7 +184,9 @@ function syncTabs(): void {
         }
 
         const addons = nav.querySelector(`a[href^="#/addons"]:not([${TAB}])`);
-        if (active) {
+        // every page has a sidebar of its own, only the one of this page has History open
+        const selected = shown && !!nav.closest(PAGE);
+        if (selected) {
             const name = addons && selectedName(addons);
             if (addons && name) {
                 selectedClass = name;
@@ -196,9 +201,9 @@ function syncTabs(): void {
             addons.classList.add(addons.getAttribute(UNSELECTED)!);
             addons.removeAttribute(UNSELECTED);
         }
-        if (addons) syncAddonsIcon(addons);
-        tab.classList.toggle(selectedClass, active);
-        if (active) tab.setAttribute("aria-current", "page");
+        if (addons) syncAddonsIcon(addons, selected);
+        tab.classList.toggle(selectedClass, selected);
+        if (selected) tab.setAttribute("aria-current", "page");
         else tab.removeAttribute("aria-current");
     }
 }
@@ -206,7 +211,7 @@ function syncTabs(): void {
 // --- route ---
 
 function findContainer(): Element | null {
-    const found = document.querySelectorAll('[class*="addons-container"] [class*="nav-content-container"]');
+    const found = document.querySelectorAll(`${PAGE} [class*="nav-content-container"]`);
     return found[found.length - 1] ?? null;
 }
 
@@ -214,12 +219,14 @@ function sync(): void {
     const wasActive = active;
     active = onRoute();
     if (active && !wasActive) arrivedAt = Date.now();
-    document.documentElement.classList.toggle(ROUTE_CLASS, active);
+    // Leaving: until the next page replaces it, this one stays as it was. Otherwise Addons lights up for a moment.
+    shown = active || (shown && !location.hash.startsWith("#/addons") && !!document.querySelector(PAGE));
+    document.documentElement.classList.toggle(ROUTE_CLASS, shown);
     syncTabs();
 
     if (!active) {
         view?.hideTooltip();
-        view?.element.remove();
+        if (!shown) view?.element.remove();
         return;
     }
 
