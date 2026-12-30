@@ -88,6 +88,12 @@ If you use your library as a watchlist, finished movies no longer pile up in it.
 - It works with the built-in player and with external players.
 - It's on by default. The switch is Settings > OCRemio > Features > Remove Finished Movies.
 
+### Time remaining on the timeline
+
+The right end of the timeline shows how much time is left. Click it to switch to the end time or the total time, and it stays that way for everything you watch.
+
+- You can also pick it under Settings > OCRemio > Features > Time on the Timeline.
+
 ### Import to Trakt
 
 A button on the Library page copies the movies in your library to your Trakt watchlist. Movies that are already there are skipped, and your Stremio library isn't changed. If your Trakt plan limits the size of the watchlist, the movies you added most recently go in first and the app lists the ones left out.

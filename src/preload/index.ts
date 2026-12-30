@@ -33,6 +33,7 @@ import { setupSkipSegments } from "./ui/player/skipSegments";
 import { setupPlayerInfoOverlay } from "./ui/player/info/playerInfoOverlay";
 import { setupMaturityNotice } from "./ui/player/maturityNotice";
 import { setupRemoveFinished } from "./ui/player/removeFinished";
+import { setupTimeLabel } from "./ui/player/timeLabel";
 import { setupTraktImport } from "./ui/trakt/importButton";
 import { setupHistoryPage } from "./ui/trakt/historyPage";
 import { setupUpdateNotice } from "./ui/updateNotice";
@@ -156,6 +157,7 @@ window.addEventListener("load", () => {
     setupPlayerInfoOverlay();
     setupMaturityNotice();
     setupRemoveFinished();
+    setupTimeLabel();
     setupTraktImport();
     setupHistoryPage();
     setupUpdateNotice();

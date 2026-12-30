@@ -1,6 +1,7 @@
 // The "Features" page: everything OCRemio itself adds, in one place. A new feature gets a group in
 // buildFeaturesCategoryContent. The player options from stremio-premium stay on the Player page.
 import { isRemoveFinishedEnabled, setRemoveFinishedEnabled } from "../player/removeFinished";
+import { DEFAULT_TIME_MODE, TIME_MODES, TimeMode, getTimeMode, setTimeMode } from "../player/timeLabel";
 import { isWatchPartyEnabled, setWatchPartyEnabled } from "../watchParty";
 import {
     DEFAULT_DELAY, DEFAULT_VOLUME, DELAY_CHOICES, getHoverDelay, getTrailerVolume, isHoverCardsEnabled, isHoverTrailersEnabled,
@@ -110,22 +111,39 @@ function createVolumeRow(): HTMLElement {
     return createRow("Trailer Volume", `How loud a trailer is once its sound is on. The default is ${DEFAULT_VOLUME}%.`, box);
 }
 
-function createDelayRow(): HTMLElement {
+function createSelect(id: string, label: string, options: { value: string; label: string }[], value: string, onPick: (value: string) => void): HTMLElement {
     const select = document.createElement("select");
-    select.id = "hoverdelaySelect";
+    select.id = id;
     select.className = "search-input-bAgAh text-input-hnLiz plugin-setting-select";
-    select.setAttribute("aria-label", "Time before a card opens");
+    select.setAttribute("aria-label", label);
     select.style.cssText = "min-width: 170px; padding: 0 15px; cursor: pointer; background-color: rgba(255, 255, 255, 0.08); color: white; border: 1px solid transparent; border-radius: 20px; outline: none; appearance: auto; box-sizing: border-box; height: 40px;";
-    for (const seconds of DELAY_CHOICES) {
+    for (const { value, label: text } of options) {
         const option = document.createElement("option");
-        option.value = String(seconds);
-        option.textContent = `${seconds} second${seconds === 1 ? "" : "s"}${seconds === DEFAULT_DELAY ? " (Default)" : ""}`;
+        option.value = value;
+        option.textContent = text;
         option.style.cssText = "background-color: #1a1a1a; color: white;";
         select.appendChild(option);
     }
-    select.value = String(getHoverDelay());
-    select.addEventListener("change", () => setHoverDelay(Number(select.value)));
+    select.value = value;
+    select.addEventListener("change", () => onPick(select.value));
+    return select;
+}
+
+const withDefault = (label: string, isDefault: boolean) => isDefault ? `${label} (Default)` : label;
+
+function createDelayRow(): HTMLElement {
+    const options = DELAY_CHOICES.map(seconds => ({
+        value: String(seconds),
+        label: withDefault(`${seconds} second${seconds === 1 ? "" : "s"}`, seconds === DEFAULT_DELAY),
+    }));
+    const select = createSelect("hoverdelaySelect", "Time before a card opens", options, String(getHoverDelay()), value => setHoverDelay(Number(value)));
     return createRow("Time Before a Card Opens", "How long the mouse has to rest on a poster.", select);
+}
+
+function createTimeLabelRow(): HTMLElement {
+    const options = TIME_MODES.map(({ value, label }) => ({ value, label: withDefault(label, value === DEFAULT_TIME_MODE) }));
+    const select = createSelect("timelinetimeSelect", "Time on the timeline", options, getTimeMode(), value => setTimeMode(value as TimeMode));
+    return createRow("Time on the Timeline", "What the right end of the timeline shows. Clicking it while you watch changes this too.", select);
 }
 
 export function buildFeaturesCategoryContent(category: HTMLElement): void {
@@ -138,6 +156,7 @@ export function buildFeaturesCategoryContent(category: HTMLElement): void {
     const addToggles = ({ title, toggles }: ToggleGroup, extra: HTMLElement[] = []) => addGroup(title, [...toggles.map(createToggleRow), ...extra]);
 
     addToggles(HOVER_CARDS, [createVolumeRow(), createDelayRow()]);
+    addGroup("Timeline", [createTimeLabelRow()]);
     addToggles(WATCH_PARTY);
     addToggles(LIBRARY);
     addGroup("Trakt", [createTraktRow()]);
