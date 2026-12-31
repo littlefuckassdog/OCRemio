@@ -2,6 +2,7 @@
 // buildFeaturesCategoryContent. The player options from stremio-premium stay on the Player page.
 import { isRemoveFinishedEnabled, setRemoveFinishedEnabled } from "../player/removeFinished";
 import { DEFAULT_TIME_MODE, TIME_MODES, TimeMode, getTimeMode, setTimeMode } from "../player/timeLabel";
+import { isSearchSuggestionsEnabled, setSearchSuggestionsEnabled } from "../search/searchSuggestions";
 import { isWatchPartyEnabled, setWatchPartyEnabled } from "../watchParty";
 import {
     DEFAULT_DELAY, DEFAULT_VOLUME, DELAY_CHOICES, getHoverDelay, getTrailerVolume, isHoverCardsEnabled, isHoverTrailersEnabled,
@@ -37,6 +38,19 @@ const HOVER_CARDS: ToggleGroup = {
             description: "Play trailers without sound. The speaker on a card changes this too, and it stays that way until you change it again.",
             get: isTrailerMuted,
             set: setTrailerMuted,
+        },
+    ],
+};
+
+const SEARCH: ToggleGroup = {
+    title: "Search",
+    toggles: [
+        {
+            id: "searchsuggestionsToggle",
+            label: "Search Autocomplete",
+            description: "Show matching movies and shows under the search bar while you type. When off, you get Stremio's own suggestions.",
+            get: isSearchSuggestionsEnabled,
+            set: setSearchSuggestionsEnabled,
         },
     ],
 };
@@ -157,6 +171,7 @@ export function buildFeaturesCategoryContent(category: HTMLElement): void {
 
     addToggles(HOVER_CARDS, [createVolumeRow(), createDelayRow()]);
     addGroup("Timeline", [createTimeLabelRow()]);
+    addToggles(SEARCH);
     addToggles(WATCH_PARTY);
     addToggles(LIBRARY);
     addGroup("Trakt", [createTraktRow()]);

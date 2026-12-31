@@ -48,6 +48,12 @@ Rest the mouse on a movie or show for two seconds and a card opens over it, with
 
 Trailers come from YouTube, which can see your IP address and may show ads.
 
+### Search autocomplete
+
+Start typing in the search bar and matching movies and shows appear under it, with their poster and year. Click one to go straight to it, or use the arrow keys and Enter. Enter without picking one searches all your add-ons, as before.
+
+The suggestions come from Cinemeta, Stremio's own catalog, which gets what you type as you type it. To turn them off, go to Settings > OCRemio > Features > Search Autocomplete.
+
 ### Choose Random
 
 Can't decide? **Choose Random** on the Library page opens a case with the posters of your library. They roll past, and the one it stops on is what you watch. Pick movies, shows or both before you open it.

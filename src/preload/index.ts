@@ -38,6 +38,7 @@ import { setupTraktImport } from "./ui/trakt/importButton";
 import { setupHistoryPage } from "./ui/trakt/historyPage";
 import { setupUpdateNotice } from "./ui/updateNotice";
 import { setupHoverCards } from "./ui/hoverCards/hoverCards";
+import { setupSearchSuggestions } from "./ui/search/searchSuggestions";
 import { setupRandomPick } from "./ui/randomPick/randomButton";
 import { setupDownloadButtons } from "./ui/downloads/streamRows";
 import { setupDownloadsNav } from "./ui/downloads/downloadsNav";
@@ -162,6 +163,7 @@ window.addEventListener("load", () => {
     setupHistoryPage();
     setupUpdateNotice();
     setupHoverCards();
+    setupSearchSuggestions();
     setupRandomPick();
     setupDownloadButtons();
     setupDownloadsNav();
