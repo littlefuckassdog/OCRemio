@@ -479,6 +479,13 @@ function tick(): void {
     const video = getVideo();
     const time = Number(video?.currentTime || 0);
     const duration = Number(video?.duration || 0);
+    // 0 until the first picture, also when it's going to continue at 40:00. An intro at the very
+    // start would be skipped then, and the jump to its end throws away the saved position
+    if (!(time > 0)) {
+        renderMarkers(duration);
+        hideButton();
+        return;
+    }
     // seeking back to (or near) the start re-arms a segment. "near" matters for recaps
     // at 0:00 since you can't seek before them
     if (time + 2 < lastTime) {

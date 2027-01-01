@@ -9,7 +9,7 @@ globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) 
 
 const data = require("../dist/preload/ui/hoverCards/cardData.js");
 const settings = require("../dist/preload/ui/hoverCards/cardSettings.js");
-const { asCode } = require("../dist/preload/ui/hoverCards/titleInfo.js");
+const { asCode, findInCore } = require("../dist/preload/ui/hoverCards/titleInfo.js");
 const movie = { type: "movie", id: "tt1" };
 
 test("poster links: details, player and anything else", () => {
@@ -56,6 +56,21 @@ test("a library entry is filled in, and keeps its own name and its resume link",
     assert.equal(data.isComplete(info), true);
     assert.equal(data.mergeInfo(own, null), own);
     assert.equal(data.mergeInfo(null, found), found);
+});
+
+test("a title that's also on the home page keeps its resume link", async () => {
+    const entry = player => ({ _id: "tt1", type: "movie", name: "A", deepLinks: { player } });
+    const models = {
+        continue_watching_preview: { items: [entry("#/player/now")] },
+        library: { catalog: [entry("#/player/old")] },
+        board: { catalogs: [{ content: [{ id: "tt1", type: "movie", name: "A", description: "Text", deepLinks: {} }] }] },
+    };
+    const core = { getState: async model => models[model] };
+    const find = () => new Function("core", `return ${findInCore(movie)}`)(core);
+    const both = await find();
+    assert.deepEqual([both.description, both.deepLinks.player], ["Text", "#/player/now"]);
+    models.continue_watching_preview.items = models.library.catalog = [];
+    assert.equal((await find()).deepLinks.player, null);
 });
 
 test("the card stays in the window and under the mouse", () => {

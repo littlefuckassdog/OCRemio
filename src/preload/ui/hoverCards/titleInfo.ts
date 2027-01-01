@@ -12,8 +12,9 @@ const cinemeta = new Map<string, CardInfo | null>();
 // This ends up as code inside a string inside code. Encoded, nothing in it can break out.
 export const asCode = (value: unknown): string => `JSON.parse(decodeURIComponent("${encodeURIComponent(JSON.stringify(value)).replace(/'/g, "%27")}"))`;
 
-// Library entries have _id, titles have id. A title says more, so that wins.
-const findInCore = (link: PosterLink): string => `(async () => {
+// Library entries have _id, titles have id. A title says more, so that wins. The search stops there,
+// so the models with entries go first: only those know where to resume.
+export const findInCore = (link: PosterLink): string => `(async () => {
     const { type, id } = ${asCode(link)};
     let entry = null;
     let title = null;
@@ -21,11 +22,11 @@ const findInCore = (link: PosterLink): string => `(async () => {
         if (title || !value || typeof value !== "object" || depth > 7) return;
         if (value.name && value.type === type) {
             if (value.id === id) { title = value; return; }
-            if (value._id === id) entry = value;
+            if (value._id === id) entry = entry || value;
         }
         for (const child of Object.values(value)) visit(child, depth + 1);
     };
-    for (const model of ["board", "discover", "search", "library", "continue_watching_preview"]) {
+    for (const model of ["continue_watching_preview", "library", "board", "discover", "search"]) {
         try { visit(await core.getState(model), 0); } catch { /* not every version has them all */ }
     }
     const player = entry && entry.deepLinks && entry.deepLinks.player;
