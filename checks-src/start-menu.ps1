@@ -108,6 +108,15 @@ function WaitListed($label) {
   Write-Host "still not listed after 90s ($label)"
 }
 switch ($scenario) {
+  'fixed' {
+    # the app itself is the released 1.0.6, only the installer around it is new
+    Silent $s6; StopApp; Copy-Item "$env:LOCALAPPDATA\Programs\OCRemio" "$env:TEMP\app" -Recurse
+    Remove-Item "$env:TEMP\app\Uninstall OCRemio.exe", "$env:TEMP\app\uninstallerIcon.ico" -ErrorAction SilentlyContinue
+    npx --no-install electron-builder --win nsis --x64 --prepackaged "$env:TEMP\app" --publish never
+    $new = (Get-Item release-builds/*-Setup.exe).FullName; Write-Host "built $new"
+    Uninstall; State 'old one removed'
+    Wizard $new; WaitListed 'new installer'; State 'new installer, defaults'; StopApp; SearchStart 'ocremio' 'a'
+  }
   'untick' {
     Wizard $s6 -untick; State 'box unticked'; StopApp
     SearchStart 'ocremio' 'a'; SearchStart 'ocremio' 'b'

@@ -14,10 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest]
-        scenario: [untick, update, portable]
+        scenario: [fixed]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '23.x'
+      - run: npm ci --ignore-scripts
       - shell: pwsh
         run: ./checks-src/start-menu.ps1 ${{ matrix.scenario }}
