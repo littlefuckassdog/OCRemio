@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.6
+
+- **Search autocomplete:** start typing in the search bar and matching movies and shows appear under it, with their poster and year. Click one to go straight to it. What you type goes to Cinemeta, Stremio's own catalog. The switch is Settings > OCRemio > Features > Search Autocomplete.
+- **Time remaining:** the right end of the timeline now shows how much time is left. Click it to switch to the end time or the total time, and it stays that way for everything you watch.
+- **Fixed Continue Watching starting over:** a movie or episode could start right after the intro or recap instead of where you left off. This only happened if you had Auto-Skip Intros & Recaps turned on.
+- Play on a hover card now resumes titles that are also in one of the rows on your home page. It opened the source list before.
+
 ## 1.0.5
 
 - **Downloads:** save movies and episodes from your debrid service and watch them offline. A download button sits next to play, and the Downloads button at the bottom left shows what's downloading and what's done.
