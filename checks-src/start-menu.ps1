@@ -78,7 +78,7 @@ function Wizard($exe, [switch]$untick) {
     if ($txt -eq $last) { $same++; if ($same -eq 4) { Shot 'stuck' }; if ($same -ge 12) { Write-Host 'STUCK'; break } } else { $same = 0; Write-Host "page: $txt" }
     $last = $txt
     foreach ($x in $els) {
-      if ($x.Current.Name -match 'Start menu shortcut' -and $x.Current.ControlType.ProgrammaticName -match 'CheckBox') {
+      if ($x.Current.Name -match '^Create a .*Start menu shortcut' -and $x.Current.NativeWindowHandle) {
         Shot 'options'
         if ($untick -and -not $done) { [W]::PostMessage([IntPtr]$x.Current.NativeWindowHandle, 0xF5, 0, 0) | Out-Null; $done = $true; Start-Sleep 1; Shot 'unticked' }
       }
@@ -98,22 +98,31 @@ foreach ($v in '1.0.5', '1.0.6') { curl.exe -sSLf -o "$dl\OCRemio-$v-win-x64-Set
 $s5 = "$dl\OCRemio-1.0.5-win-x64-Setup.exe"; $s6 = "$dl\OCRemio-1.0.6-win-x64-Setup.exe"
 Get-Item $s5, $s6 | ForEach-Object { Write-Host $_.Name $_.Length }
 
-State 'before'
-switch ($scenario) {
-  'silent'   { Silent $s6 }
-  'wizard'   { SearchStart 'ocremio' 'search-before'; Wizard $s6 }
-  'untick'   { Wizard $s6 -untick }
-  'update'   { Silent $s5; State '1.0.5 installed'; Silent $s6 }
-  'allusers' { Silent $s6 '/allusers' }
+# how long until Start lists the app again, without anyone touching anything
+function WaitListed($label) {
+  $t = Get-Date
+  while (((Get-Date) - $t).TotalSeconds -lt 90) {
+    if (Get-StartApps | Where-Object AppID -eq 'local.ocremio') { Write-Host "listed in Start after $([int]((Get-Date) - $t).TotalSeconds)s ($label)"; return }
+    Start-Sleep -Milliseconds 500
+  }
+  Write-Host "still not listed after 90s ($label)"
 }
-State "$scenario, right after"
-SearchStart 'ocremio' 'search-right-after'
-$exe = Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles -Recurse -Filter OCRemio.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-Write-Host "installed: $($exe.FullName)"
-if ($exe -and -not (Get-Process OCRemio -ErrorAction SilentlyContinue)) { Start-Process $exe.FullName }
-Start-Sleep 25
-StopApp
-State "$scenario, app has run"
-SearchStart 'ocremio' 'search-later'
-if ($scenario -eq 'untick') { Silent $s6; State 'installed again over it' }
+switch ($scenario) {
+  'untick' {
+    Wizard $s6 -untick; State 'box unticked'; StopApp
+    SearchStart 'ocremio' 'a'; SearchStart 'ocremio' 'b'
+    Wizard $s6; WaitListed 'run again with the box ticked'; State 'run again'; StopApp; SearchStart 'ocremio' 'c'
+  }
+  'update' {
+    Silent $s5; State '1.0.5 installed'
+    Silent $s6; WaitListed 'first update'; Silent $s6; WaitListed 'second update'
+    Silent $s6; SearchStart 'ocremio' 'a'
+  }
+  'portable' {
+    $pe = "$dl\OCRemio-1.0.6-win-x64-Portable.exe"
+    curl.exe -sSLf -o $pe 'https://github.com/littlefuckassdog/OCRemio/releases/download/ocremio-1.0.6/OCRemio-1.0.6-win-x64-Portable.exe'
+    Start-Process $pe; Start-Sleep 40; State 'portable has run'; StopApp
+    SearchStart 'ocremio' 'a'; SearchStart 'ocremio' 'b'
+  }
+}
 exit 0

@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, windows-11-arm]
-        scenario: [silent, wizard, untick, update, allusers]
+        os: [windows-latest]
+        scenario: [untick, update, portable]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
