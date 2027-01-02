@@ -168,7 +168,7 @@ Torrents you stream are saved on your disk while you watch. Under Settings > Pla
 | --- | --- |
 | **Windows** (x64) | [Installer or portable, on the release page](https://github.com/littlefuckassdog/OCRemio/releases/latest) |
 
-The portable version runs without installing, but it keeps its settings and sign-in in the same folder as the installed one. For macOS, Linux or Windows on ARM, [build it yourself](#build). OCRemio has only been tested on Windows x64.
+The portable version runs without installing, but it keeps its settings and sign-in in the same folder as the installed one. It adds nothing to the Start menu, so Windows search won't list it as an app. To get it there, right-click the file and choose Pin to Start. For macOS, Linux or Windows on ARM, [build it yourself](#build). OCRemio has only been tested on Windows x64.
 
 The app isn't code-signed, so Windows and macOS may warn you the first time. On Windows, click More info > Run anyway. Only do this for files from the [release page](https://github.com/littlefuckassdog/OCRemio/releases).
 

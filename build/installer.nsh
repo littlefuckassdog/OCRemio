@@ -89,7 +89,7 @@
     ${NSD_CreateCheckbox} 10u 42u 100% 12u "Create a &desktop shortcut"
     Pop $ChkDesktop
     ${NSD_SetState} $ChkDesktop $OptDesktop
-    ${NSD_CreateCheckbox} 10u 56u 100% 12u "Create a &Start menu shortcut"
+    ${NSD_CreateCheckbox} 10u 56u 100% 12u "Create a &Start menu shortcut (needed to find OCRemio in Windows search)"
     Pop $ChkStartMenu
     ${NSD_SetState} $ChkStartMenu $OptStartMenu
 
