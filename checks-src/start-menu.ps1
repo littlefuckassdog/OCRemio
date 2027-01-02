@@ -1,3 +1,4 @@
+param($scenario)
 $ErrorActionPreference = 'Continue'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 Add-Type @'
@@ -6,6 +7,7 @@ public static class W {
   [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h, int id);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
 }
 '@
@@ -15,7 +17,9 @@ function Shot($name) {
   $script:n++
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-  try { [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("$PWD/shots/$('{0:d2}' -f $script:n)-$name.png") } catch { Write-Host "no screenshot: $_" }
+  try { [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); 
+    $sm = New-Object System.Drawing.Bitmap $bmp, ([int]($b.Width*0.75)), ([int]($b.Height*0.75)); $ms = New-Object IO.MemoryStream; $sm.Save($ms, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+    Write-Host "JPG $name $([Convert]::ToBase64String($ms.ToArray()))" } catch { Write-Host "no screenshot: $_" }
 }
 function State($label) {
   Write-Host "=== $label"
@@ -38,6 +42,7 @@ function SearchStart($text, $label) {
   Start-Sleep 6
   Shot $label
   $root = [System.Windows.Automation.AutomationElement]::RootElement
+  Write-Host "windows: $(($root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' | ')"
   foreach ($w in $root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition)) {
     if ($w.Current.Name -match '^(Search|Start)$') {
       $c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)
@@ -58,30 +63,31 @@ function Silent($exe, $extra) {
   if (-not $p.WaitForExit(420000)) { Write-Host 'installer timed out' } else { Write-Host "installer exit $($p.ExitCode)" }
 }
 # clicks through the wizard as a person would; $untick turns the Start menu box off
-function Wizard($exe, $label, [switch]$untick) {
+function Wizard($exe, [switch]$untick) {
   $p = Start-Process $exe -PassThru
-  Start-Sleep 6
-  $end = (Get-Date).AddSeconds(420); $step = 0
+  $end = (Get-Date).AddSeconds(330); $last = ''; $same = 0
   while (-not $p.HasExited -and (Get-Date) -lt $end) {
+    Start-Sleep 1
     $p.Refresh(); $h = $p.MainWindowHandle
-    if ($h -eq 0) { Start-Sleep 1; continue }
+    if ($h -eq 0) { continue }
     $b = [W]::GetDlgItem($h, 1)
-    if ($b -ne 0 -and [W]::IsWindowEnabled($b)) {
-      $e = [System.Windows.Automation.AutomationElement]::FromHandle($h)
-      $names = $e.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition)
-      $bn = [System.Windows.Automation.AutomationElement]::FromHandle($b).Current.Name
-      $step++; Shot "$label-step$step"; Write-Host "wizard step $step, button '$bn'"
-      foreach ($x in $names) {
-        if ($x.Current.Name -match 'Start menu shortcut' -and $x.Current.ControlType.ProgrammaticName -match 'CheckBox') {
-          Write-Host "  box: $($x.Current.Name)"
-          if ($untick) { [W]::PostMessage([IntPtr]$x.Current.NativeWindowHandle, 0xF5, 0, 0) | Out-Null; Start-Sleep 1; Shot "$label-unticked" }
-        }
+    if ($b -eq 0 -or -not [W]::IsWindowEnabled($b)) { continue }
+    $els = @([System.Windows.Automation.AutomationElement]::FromHandle($h).FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition))
+    $txt = (($els | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | ') -replace '\s+', ' '
+    $txt = $txt.Substring(0, [Math]::Min(350, $txt.Length))
+    if ($txt -eq $last) { $same++; if ($same -eq 4) { Shot 'stuck' }; if ($same -ge 12) { Write-Host 'STUCK'; break } } else { $same = 0; Write-Host "page: $txt" }
+    $last = $txt
+    foreach ($x in $els) {
+      if ($x.Current.Name -match 'Start menu shortcut' -and $x.Current.ControlType.ProgrammaticName -match 'CheckBox') {
+        Shot 'options'
+        if ($untick -and -not $done) { [W]::PostMessage([IntPtr]$x.Current.NativeWindowHandle, 0xF5, 0, 0) | Out-Null; $done = $true; Start-Sleep 1; Shot 'unticked' }
       }
-      [W]::PostMessage($b, 0xF5, 0, 0) | Out-Null
     }
-    Start-Sleep 2
+    [W]::SetForegroundWindow($h) | Out-Null
+    [W]::PostMessage($h, 0x111, [IntPtr]1, $b) | Out-Null
   }
   Write-Host "wizard done, exited=$($p.HasExited)"
+  if (-not $p.HasExited) { $p.Kill() }
 }
 
 Write-Host (Get-CimInstance Win32_OperatingSystem).Caption (Get-CimInstance Win32_OperatingSystem).Version
@@ -93,26 +99,21 @@ $s5 = "$dl\OCRemio-1.0.5-win-x64-Setup.exe"; $s6 = "$dl\OCRemio-1.0.6-win-x64-Se
 Get-Item $s5, $s6 | ForEach-Object { Write-Host $_.Name $_.Length }
 
 State 'before'
-SearchStart 'ocremio' 'search-before'
-
-Wizard $s6 'wizard'
-State 'fresh 1.0.6, wizard, right after'
+switch ($scenario) {
+  'silent'   { Silent $s6 }
+  'wizard'   { SearchStart 'ocremio' 'search-before'; Wizard $s6 }
+  'untick'   { Wizard $s6 -untick }
+  'update'   { Silent $s5; State '1.0.5 installed'; Silent $s6 }
+  'allusers' { Silent $s6 '/allusers' }
+}
+State "$scenario, right after"
 SearchStart 'ocremio' 'search-right-after'
-Start-Sleep 30; State 'fresh 1.0.6, app has run'
+$exe = Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles -Recurse -Filter OCRemio.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+Write-Host "installed: $($exe.FullName)"
+if ($exe -and -not (Get-Process OCRemio -ErrorAction SilentlyContinue)) { Start-Process $exe.FullName }
+Start-Sleep 25
 StopApp
-Start-Sleep 60; SearchStart 'ocremio' 'search-after-90s'
-Uninstall; State 'uninstalled'
-
-Wizard $s6 'untick' -untick
-State 'fresh 1.0.6, Start menu box unticked'
-StopApp; SearchStart 'ocremio' 'search-unticked'
-Silent $s6; State 'same version again, silent'
-Uninstall
-
-Silent $s5; State 'fresh 1.0.5, silent'
-Silent $s6; State '1.0.5 updated to 1.0.6'
-Start-Sleep 20; SearchStart 'ocremio' 'search-updated'
-Uninstall
-
-Silent $s6 '/allusers'; State 'fresh 1.0.6, all users'
+State "$scenario, app has run"
+SearchStart 'ocremio' 'search-later'
+if ($scenario -eq 'untick') { Silent $s6; State 'installed again over it' }
 exit 0

@@ -14,14 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, windows-11-arm]
+        scenario: [silent, wizard, untick, update, allusers]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - shell: pwsh
-        run: ./checks-src/start-menu.ps1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: start-menu-${{ matrix.os }}
-          path: shots/*.png
+        run: ./checks-src/start-menu.ps1 ${{ matrix.scenario }}
